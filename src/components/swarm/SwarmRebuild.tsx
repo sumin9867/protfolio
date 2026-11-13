@@ -22,8 +22,10 @@ export interface SwarmRebuildProps {
   buildOnScroll?: boolean
   /** Play build sounds (cracks, typing ticks) and show a mute toggle. */
   sound?: boolean
-  /** Show the floating "Rebuild Page" button. */
+  /** Show the floating "Rebuild Page" button (and mute toggle) while idle. */
   showTrigger?: boolean
+  /** Show the progress bar (agents, layers, speed, mute, stop) during a build. */
+  showHud?: boolean
   /** Enable the Alt/Option + Shift + R keyboard shortcut (Esc stops a run). */
   shortcut?: boolean
 }
@@ -72,6 +74,7 @@ export function SwarmRebuild({
   buildOnScroll = true,
   sound = true,
   showTrigger = true,
+  showHud = true,
   shortcut = true,
 }: SwarmRebuildProps) {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -123,13 +126,15 @@ export function SwarmRebuild({
   // (matters for autoRun, which starts without one).
   useEffect(() => {
     if (!sound) return
-    const unlock = () => sfx.unlock()
-    window.addEventListener('pointerdown', unlock, { once: true })
-    window.addEventListener('keydown', unlock, { once: true })
-    return () => {
-      window.removeEventListener('pointerdown', unlock)
-      window.removeEventListener('keydown', unlock)
+    // These are the events browsers accept as "user activation" for audio
+    // (scrolling is not one of them).
+    const events = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const
+    const unlock = () => {
+      sfx.unlock()
+      events.forEach((e) => window.removeEventListener(e, unlock))
     }
+    events.forEach((e) => window.addEventListener(e, unlock))
+    return () => events.forEach((e) => window.removeEventListener(e, unlock))
   }, [sound])
 
   useEffect(() => {
@@ -179,6 +184,7 @@ export function SwarmRebuild({
       <div className="swarm-stage" ref={stageRef} aria-hidden="true" />
 
       {running ? (
+        showHud && (
         <div className="swarm-hud" role="status" aria-label="Page rebuild progress">
           <span className="swarm-hud-avatars" aria-hidden="true">
             {Array.from({ length: Math.min(5, agents) }, (_, i) => {
@@ -217,21 +223,20 @@ export function SwarmRebuild({
             ✕
           </button>
         </div>
+        )
       ) : (
-        (showTrigger || sound) && (
+        showTrigger && (
           <div className="swarm-controls">
             {sound && (
               <button type="button" className="swarm-mute" onClick={toggleMute} aria-pressed={muted} aria-label={muteLabel} title={muteLabel}>
                 <SpeakerIcon muted={muted} />
               </button>
             )}
-            {showTrigger && (
-              <button type="button" className="swarm-trigger" onClick={run} title={`Rebuild Page (${keys})`}>
-                <span className="swarm-dot" aria-hidden="true" />
-                Rebuild Page
-                {shortcut && <kbd>{keys}</kbd>}
-              </button>
-            )}
+            <button type="button" className="swarm-trigger" onClick={run} title={`Rebuild Page (${keys})`}>
+              <span className="swarm-dot" aria-hidden="true" />
+              Rebuild Page
+              {shortcut && <kbd>{keys}</kbd>}
+            </button>
           </div>
         )
       )}
