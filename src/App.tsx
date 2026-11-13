@@ -7,6 +7,7 @@ import { Work } from './sections/Work'
 import { Experience } from './sections/Experience'
 import { Testimonials } from './sections/Testimonials'
 import { Contact } from './sections/Contact'
+import { SwarmRebuild } from './components/swarm/SwarmRebuild'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      <SwarmRebuild cursorCount={6} speed={1} buildOnScroll sound autoRun={false} />
     </>
   )
 }
