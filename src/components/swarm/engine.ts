@@ -4,7 +4,9 @@
  * Scans the page for meaningful elements, hides them, then drives a swarm
  * of fake multiplayer cursors that rebuild each one:
  *   - text is typed in character by character (cursor follows a caret),
- *   - everything else is picked up nearby and dragged into its slot.
+ *   - everything else is picked up nearby and dragged into its slot,
+ * with design-tool selection boxes (handles, X/Y and W×H readouts) and
+ * x/y alignment guides marking where each piece lands. Idle cursors wander.
  * In scroll mode the whole page is hidden up front and elements are built
  * as they scroll into view; otherwise only the current viewport is rebuilt.
  *
@@ -24,7 +26,7 @@ const STATE_ATTR = 'data-swarm-state'
 const HL_NAME = 'swarm-untyped'
 
 export interface SwarmOptions {
-  /** Number of cursors (clamped 1–12). */
+  /** Number of cursors (clamped 1–64). */
   cursorCount: number
   /** Speed multiplier: 1 = default, 2 = twice as fast. */
   speed: number
@@ -32,6 +34,8 @@ export interface SwarmOptions {
   showNames: boolean
   /** Hide the whole page and build elements as they scroll into view. */
   scroll: boolean
+  /** Called whenever an element finishes building. */
+  onProgress?: (built: number, total: number) => void
   /** Called when the run finishes on its own (not on stop()). */
   onDone?: () => void
 }
@@ -39,6 +43,8 @@ export interface SwarmOptions {
 export interface SwarmRun {
   /** Abort immediately and restore the page. */
   stop: () => void
+  /** Change the speed multiplier mid-run. */
+  setSpeed: (speed: number) => void
 }
 
 /* ------------------------------------------------------------------ */
@@ -262,27 +268,46 @@ function locate(ty: Typing, idx: number): [Text, number] {
 /* ------------------------------------------------------------------ */
 
 const PALETTE = ['#ff5a5f', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16', '#06b6d4', '#e11d48']
-const NAMES = ['Ada', 'Builder', 'Pixel', 'Nova', 'Flux', 'Echo', 'Atlas', 'Iris', 'Juno', 'Orbit', 'Sol', 'Kit']
-const CURSOR_SVG =
-  '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7.6 19.2 2.7-7.9 7.9-2.7z" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+const NAMES = ['Builder', 'Designer', 'Typist', 'Nova', 'Atlas', 'Pixel', 'Flux', 'Echo', 'Iris', 'Juno', 'Orbit', 'Sol']
+/** How many cursors carry a name badge (the rest are plain arrows). */
+const BADGED = 5
+
+/** Agent identity — shared with the HUD so avatars match cursors. */
+export function agentAt(i: number) {
+  return {
+    name: NAMES[i % NAMES.length],
+    // Hand-picked colours first, then golden-angle hues for big swarms.
+    color: i < PALETTE.length ? PALETTE[i] : `hsl(${Math.round((i * 137.508) % 360)} 78% 55%)`,
+  }
+}
+
+const ARROW_SVG =
+  '<svg class="swarm-arrow" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7.6 19.2 2.7-7.9 7.9-2.7z" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+const IBEAM_SVG =
+  '<svg class="swarm-ibeam" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M3 2h3l1 1 1-1h3M7 3v16M3 20h3l1-1 1 1h3" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M3 2h3l1 1 1-1h3M7 3v16M3 20h3l1-1 1 1h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
 
 const POP_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const EDGE = 48
 /** Drag animation timeline (ms): 0–GRAB_T materialise at pickup, GRAB_T–1000 travel. */
 const DRAG_TL = 1000
 const GRAB_T = 80
+/** Keep the design-tool overlays sparse: a few boxes and one guide pair at a time. */
+const MAX_SELS = 3
+const MAX_GUIDES = 2
 
-type Phase = 'idle' | 'move' | 'grab' | 'drag' | 'type' | 'click' | 'leave' | 'gone'
+type Phase = 'idle' | 'wander' | 'move' | 'grab' | 'drag' | 'type' | 'click' | 'leave' | 'gone'
 
 interface Cursor {
   el: HTMLDivElement
-  svg: Element
+  arrow: Element
   caretEl: HTMLDivElement
+  sel: HTMLDivElement
   color: string
   x: number
   y: number
   phase: Phase
   readyAt: number
+  nextWander: number
   item: Item | null
   hurry: number
   t0: number
@@ -299,6 +324,11 @@ interface Cursor {
   fromY: number
   toX: number
   toY: number
+  /** Item's slot (top-left, document coords) while selected. */
+  slotX: number
+  slotY: number
+  /** This cursor currently owns one of the MAX_SELS visible selection boxes. */
+  selOn: boolean
   typing: Typing | null
 }
 
@@ -306,9 +336,10 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 const easeIn = (t: number) => t * t * t
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
-function div(className: string) {
+function div(className: string, html = '') {
   const d = document.createElement('div')
   d.className = className
+  if (html) d.innerHTML = html
   return d
 }
 
@@ -320,16 +351,16 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
   if (!items.length) {
     clearPreload()
     opts.onDone?.()
-    return { stop() {} }
+    return { stop() {}, setSpeed() {} }
   }
   const sx0 = window.scrollX
   const sy0 = window.scrollY
   const vw = window.innerWidth
   const vh = window.innerHeight
-  const speed = clamp(opts.speed || 1, 0.1, 10)
-  const count = clamp(Math.round(opts.cursorCount), 1, 12)
-  const dwell = 120 / speed
-  const grabMs = 90 / speed
+  let speed = clamp(opts.speed || 1, 0.1, 10)
+  const count = clamp(Math.round(opts.cursorCount), 1, 64)
+  const dwell = () => 120 / speed
+  const grabMs = () => 90 / speed
 
   const highlight = canType ? new Highlight() : null
   if (highlight) CSS.highlights.set(HL_NAME, highlight)
@@ -353,11 +384,16 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
   }
   clearPreload() // same task as hiding → no flash of content
 
-  /** Cursor landing point on an item, in document coordinates. */
-  const point = (it: Item, sx: number, sy: number) => ({
-    x: it.vx + (it.fixed ? sx : it.sx) + Math.min(it.w * 0.3, 28),
-    y: it.vy + (it.fixed ? sy : it.sy) + Math.min(it.h * 0.5, 20),
+  /** Item's top-left slot in document coordinates. */
+  const slot = (it: Item, sx: number, sy: number) => ({
+    x: it.vx + (it.fixed ? sx : it.sx),
+    y: it.vy + (it.fixed ? sy : it.sy),
   })
+  /** Cursor landing point on an item, in document coordinates. */
+  const point = (it: Item, sx: number, sy: number) => {
+    const s = slot(it, sx, sy)
+    return { x: s.x + Math.min(it.w * 0.3, 28), y: s.y + Math.min(it.h * 0.5, 20) }
+  }
 
   /** Random point just outside the viewport edge, in document coordinates. */
   const edgePoint = (sx: number, sy: number) => {
@@ -380,25 +416,30 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
   }
 
   const start = performance.now()
+  const stagger = Math.min(90, 1800 / count)
   const cursors: Cursor[] = Array.from({ length: count }, (_, i) => {
-    const color = PALETTE[i % PALETTE.length]
-    const el = div('swarm-cursor')
+    const { name, color } = agentAt(i)
+    const badge = opts.showNames && i < BADGED ? `<span class="swarm-badge">${name}</span>` : ''
+    const el = div('swarm-cursor', ARROW_SVG + IBEAM_SVG + badge)
     el.style.setProperty('--c', color)
-    el.innerHTML = CURSOR_SVG + (opts.showNames ? `<span class="swarm-badge">${NAMES[i % NAMES.length]}</span>` : '')
     const caretEl = div('swarm-caret')
     caretEl.style.setProperty('--c', color)
+    // Design-tool selection: box, 4 corner handles, x/y and W×H readouts.
+    const sel = div('swarm-sel', '<i></i><i></i><i></i><i></i><span class="swarm-sel-xy"></span><span class="swarm-sel-wh"></span>')
     const p = edgePoint(sx0, sy0)
     el.style.transform = `translate3d(${p.x}px,${p.y}px,0)`
-    docLayer.append(caretEl, el)
+    docLayer.append(sel, caretEl, el)
     return {
       el,
-      svg: el.firstElementChild!,
+      arrow: el.firstElementChild!,
       caretEl,
+      sel,
       color,
       x: p.x,
       y: p.y,
       phase: 'idle',
-      readyAt: start + i * 90, // staggered launch
+      readyAt: start + i * stagger, // staggered launch
+      nextWander: 0,
       item: null,
       hurry: 1,
       t0: 0,
@@ -414,12 +455,57 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
       fromY: 0,
       toX: 0,
       toY: 0,
+      slotX: 0,
+      slotY: 0,
+      selOn: false,
       typing: null,
     }
   })
 
   const setPos = (c: Cursor) => {
     c.el.style.transform = `translate3d(${c.x}px,${c.y}px,0)`
+  }
+
+  // ---- Selection box + alignment guides.
+  let sels = 0
+  const showSel = (c: Cursor, it: Item, x: number, y: number) => {
+    c.slotX = x
+    c.slotY = y
+    if (sels >= MAX_SELS) return // slot is still tracked for guides
+    sels++
+    c.selOn = true
+    const [xy, wh] = [c.sel.children[4], c.sel.children[5]]
+    xy.textContent = `X ${Math.round(x)}  Y ${Math.round(y)}`
+    wh.textContent = `${Math.round(it.w)} × ${Math.round(it.h)}`
+    c.sel.style.cssText = `display:block;width:${it.w}px;height:${it.h}px;transform:translate3d(${x}px,${y}px,0)`
+  }
+  const moveSel = (c: Cursor, x: number, y: number) => {
+    if (c.selOn) c.sel.style.transform = `translate3d(${x}px,${y}px,0)`
+  }
+  const hideSel = (c: Cursor) => {
+    if (!c.selOn) return
+    c.selOn = false
+    sels--
+    c.sel.style.display = 'none'
+  }
+
+  let guides = 0
+  /** Brief full-viewport x/y guide lines through a document point. */
+  const guide = (x: number, y: number, sx: number, sy: number) => {
+    if (guides >= MAX_GUIDES) return
+    for (const [cls, tf] of [
+      ['swarm-guide swarm-guide-v', `translate3d(${x - sx}px,0,0)`],
+      ['swarm-guide swarm-guide-h', `translate3d(0,${y - sy}px,0)`],
+    ]) {
+      const g = div(cls)
+      g.style.transform = tf
+      fixedLayer.append(g)
+      guides++
+      g.animate([{ opacity: 0.9 }, { opacity: 0.9, offset: 0.4 }, { opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => {
+        g.remove()
+        guides--
+      }
+    }
   }
 
   /** Plan a curved flight from the cursor's position to (tx, ty). */
@@ -449,6 +535,18 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     else if (x > vw + far) c.x = sx + vw + EDGE
   }
 
+  /** Idle cursors drift around the viewport so the swarm feels alive. */
+  const wander = (c: Cursor, sx: number, sy: number, now: number) => {
+    bringIntoReach(c, sx, sy)
+    const a = Math.random() * Math.PI * 2
+    const d = 80 + Math.random() * 240
+    const tx = clamp(c.x + Math.cos(a) * d, sx + 30, sx + vw - 30)
+    const ty = clamp(c.y + Math.sin(a) * d, sy + 30, sy + vh - 30)
+    plan(c, tx, ty, now)
+    c.dur = (900 + Math.random() * 1100) / speed
+    c.phase = 'wander'
+  }
+
   // ---- Work queue: items currently in view, waiting for a cursor.
   let queue: Item[] = []
   const enqueue = (batch: Item[]) => {
@@ -456,7 +554,7 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     queue.push(...readingOrder(batch))
   }
 
-  const lookahead = Math.max(3, count)
+  const lookahead = clamp(count, 3, 8)
   /** Take the closest of the next few queued items — keeps order, avoids criss-crossing. */
   const pick = (c: Cursor, sx: number, sy: number) => {
     let best = 0
@@ -528,17 +626,20 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
       easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)',
     }).onfinish = () => r.remove()
   }
-  const press = (c: Cursor) => c.svg.animate([{ scale: 1 }, { scale: 0.78 }, { scale: 1 }], { duration: 200, easing: 'ease-out' })
+  const press = (c: Cursor) => c.arrow.animate([{ scale: 1 }, { scale: 0.78 }, { scale: 1 }], { duration: 200, easing: 'ease-out' })
 
   let doneCount = 0
+  opts.onProgress?.(0, items.length)
   const complete = (c: Cursor, now: number) => {
     const it = c.item!
     it.done = true
     doneCount++
     io?.unobserve(it.el)
+    hideSel(c)
     c.item = null
     c.phase = 'click'
     c.t0 = now
+    opts.onProgress?.(doneCount, items.length)
   }
 
   // ---- Drag: grab near the slot, carry the real element into place.
@@ -556,6 +657,8 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     c.fromY = py
     c.toX = tgt.x
     c.toY = tgt.y
+    const s = slot(it, sx, sy)
+    showSel(c, it, s.x, s.y)
     plan(c, px, py, now)
     c.dur /= c.hurry
     c.phase = 'move'
@@ -579,6 +682,7 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     )
     c.anim.pause()
     c.anim.currentTime = 0
+    moveSel(c, c.slotX + dx, c.slotY + dy)
     press(c)
     sfx.grab()
     c.phase = 'grab'
@@ -586,11 +690,12 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     c.dur = clamp(320 + Math.hypot(dx, dy) * 1.2, 380, 800) / speed / c.hurry
   }
 
-  const drop = (c: Cursor, now: number) => {
+  const drop = (c: Cursor, now: number, sx: number, sy: number) => {
     const it = c.item!
     c.anim?.cancel()
     c.anim = null
     it.el.animate([{ scale: 1.04 }, { scale: 0.985, offset: 0.55 }, { scale: 1 }], { duration: 280, easing: 'ease-out' })
+    guide(c.slotX, c.slotY, sx, sy)
     flashPlaceholder(it, c.color)
     ripple(c)
     press(c)
@@ -599,11 +704,12 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
   }
 
   // ---- Typing: reveal the box, then type its text in with a caret.
-  const beginType = (c: Cursor, now: number) => {
+  const beginType = (c: Cursor, now: number, sx: number, sy: number) => {
     const it = c.item!
     const nodes = textNodes(it.el)
     it.el.removeAttribute(STATE_ATTR)
     it.el.animate([{ opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1 }], { duration: 260, easing: POP_EASE })
+    guide(c.slotX, c.slotY, sx, sy)
     flashPlaceholder(it, c.color)
     ripple(c)
     press(c)
@@ -621,8 +727,8 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     range.setStart(nodes[0], 0)
     range.setEnd(last, last.length)
     highlight.add(range)
-    c.typing = { nodes, ends, total, range, caret: document.createRange(), shown: 0, cx: c.x, cy: c.y, ch: 16 }
-    c.caretEl.style.display = 'block'
+    c.typing = { nodes, ends, total, range, caret: document.createRange(), shown: -1, cx: c.x, cy: c.y, ch: 16 }
+    c.el.classList.add('is-typing')
     c.phase = 'type'
     c.t0 = now
     c.dur = clamp(total * 22, 300, 1600) / speed / c.hurry
@@ -632,7 +738,7 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     const ty = c.typing!
     const raw = Math.min(1, (now - c.t0) / c.dur)
     const typed = Math.floor(raw * ty.total)
-    if (typed !== ty.shown || raw === 0) {
+    if (typed !== ty.shown) {
       ty.shown = typed
       highlight!.delete(ty.range)
       if (typed < ty.total) {
@@ -653,9 +759,9 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
       ty.ch = r.height || ty.ch
       c.caretEl.style.cssText = `display:block;height:${ty.ch}px;transform:translate3d(${ty.cx}px,${ty.cy}px,0)`
     }
-    // The cursor glides along just under the caret.
+    // The I-beam glides along just under the caret.
     c.x += (ty.cx + 3 - c.x) * 0.35
-    c.y += (ty.cy + ty.ch * 0.85 - c.y) * 0.35
+    c.y += (ty.cy + ty.ch * 0.6 - c.y) * 0.35
     setPos(c)
     if (raw >= 1) endType(c, now)
   }
@@ -664,6 +770,7 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     if (c.typing) highlight?.delete(c.typing.range)
     c.typing = null
     c.caretEl.style.display = 'none'
+    c.el.classList.remove('is-typing')
     complete(c, now)
   }
 
@@ -700,6 +807,8 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
   }
   window.addEventListener('resize', onResize)
 
+  const free = (c: Cursor) => c.phase === 'idle' || c.phase === 'wander'
+
   const tick = (now: number) => {
     // Read scroll first (before any writes this frame) to avoid forced layout.
     const sx = window.scrollX
@@ -714,40 +823,53 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     const hurry = clamp(queue.length / (count * 2), 1, 2.5)
 
     for (const c of cursors) {
-      if (c.phase === 'click' && now - c.t0 >= dwell) c.phase = 'idle'
+      if (c.phase === 'click' && now - c.t0 >= dwell()) {
+        c.phase = 'idle'
+        c.nextWander = now + Math.random() * 600
+      }
 
-      if (c.phase === 'idle' && !leaving && now >= c.readyAt && queue.length) {
-        bringIntoReach(c, sx, sy)
-        c.item = pick(c, sx, sy)
-        c.hurry = hurry
-        if (c.item.text && highlight) {
-          const p = point(c.item, sx, sy)
-          plan(c, p.x, p.y, now)
-          c.dur /= hurry
-          c.phase = 'move'
-        } else {
-          beginDrag(c, sx, sy, now)
+      if (free(c) && !leaving && now >= c.readyAt) {
+        if (queue.length) {
+          bringIntoReach(c, sx, sy)
+          c.item = pick(c, sx, sy)
+          c.hurry = hurry
+          if (c.item.text && highlight) {
+            const s = slot(c.item, sx, sy)
+            showSel(c, c.item, s.x, s.y)
+            const p = point(c.item, sx, sy)
+            plan(c, p.x, p.y, now)
+            c.dur /= hurry
+            c.phase = 'move'
+          } else {
+            beginDrag(c, sx, sy, now)
+          }
+        } else if (c.phase === 'idle' && now >= c.nextWander) {
+          wander(c, sx, sy, now)
         }
       }
 
       switch (c.phase) {
         case 'move':
+        case 'wander':
         case 'leave': {
           const raw = Math.min(1, (now - c.t0) / c.dur)
-          const t = c.phase === 'move' ? easeInOut(raw) : easeIn(raw)
+          const t = c.phase === 'leave' ? easeIn(raw) : easeInOut(raw)
           const u = 1 - t
           c.x = u * u * c.p0x + 2 * u * t * c.p1x + t * t * c.p2x
           c.y = u * u * c.p0y + 2 * u * t * c.p1y + t * t * c.p2y
           setPos(c)
           if (raw >= 1) {
             if (c.phase === 'leave') c.phase = 'gone'
-            else if (c.item!.text && highlight) beginType(c, now)
+            else if (c.phase === 'wander') {
+              c.phase = 'idle'
+              c.nextWander = now + 300 + Math.random() * 1500
+            } else if (c.item!.text && highlight) beginType(c, now, sx, sy)
             else grab(c, now)
           }
           break
         }
         case 'grab': {
-          const raw = Math.min(1, (now - c.t0) / grabMs)
+          const raw = Math.min(1, (now - c.t0) / grabMs())
           c.anim!.currentTime = raw * GRAB_T
           if (raw >= 1) {
             c.phase = 'drag'
@@ -762,7 +884,9 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
           c.y = c.fromY + (c.toY - c.fromY) * p
           setPos(c)
           c.anim!.currentTime = GRAB_T + p * (DRAG_TL - GRAB_T)
-          if (raw >= 1) drop(c, now)
+          // Selection box rides along with the element.
+          moveSel(c, c.slotX + (c.fromX - c.toX) * (1 - p), c.slotY + (c.fromY - c.toY) * (1 - p))
+          if (raw >= 1) drop(c, now, sx, sy)
           break
         }
         case 'type':
@@ -771,9 +895,9 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
       }
     }
 
-    // Everything built → fly off and clean up. (In scroll mode, idle cursors
-    // simply park until more of the page scrolls into view.)
-    if (!leaving && doneCount === items.length && cursors.every((c) => c.phase === 'idle')) {
+    // Everything built → fly off and clean up. (In scroll mode, free cursors
+    // drift around until more of the page scrolls into view.)
+    if (!leaving && doneCount === items.length && cursors.every(free)) {
       leaving = true
       for (const c of cursors) {
         const p = exitPoint(c, sx, sy)
@@ -791,5 +915,10 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
   }
   raf = requestAnimationFrame(tick)
 
-  return { stop: cleanup }
+  return {
+    stop: cleanup,
+    setSpeed(n: number) {
+      speed = clamp(n || 1, 0.1, 10)
+    },
+  }
 }

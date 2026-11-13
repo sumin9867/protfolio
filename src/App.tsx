@@ -23,7 +23,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-      <SwarmRebuild cursorCount={6} speed={1} buildOnScroll sound autoRun={false} />
+      <SwarmRebuild cursorCount={40} speed={1} buildOnScroll sound autoRun={false} />
     </>
   )
 }
