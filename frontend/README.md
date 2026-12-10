@@ -1,63 +1,48 @@
-# Sumin — Portfolio
+# Portfolio Frontend
 
-A clean, production-ready rebuild of the Framer portfolio site, hand-coded with
-**Vite + React + TypeScript + Tailwind CSS** and **Framer Motion** for animations.
+This folder contains the public portfolio website built with Vite, React, TypeScript, Tailwind CSS, and Framer Motion.
 
-## Stack
-
-- **Vite** — fast dev server & build
-- **React 18 + TypeScript** — typed, component-driven UI
-- **Tailwind CSS** — design tokens for the original palette/typography
-- **Framer Motion** — scroll reveals & hero entrance animations
-
-## Getting started
+## Development
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build → dist/
-npm run preview  # preview the production build
+npm run dev
 ```
 
-## Design system
+Open http://localhost:5173.
 
-Reverse-engineered from the original Framer site and centralized in
-[`tailwind.config.js`](tailwind.config.js):
+Build and preview production output:
 
-| Token     | Value       | Use                       |
-| --------- | ----------- | ------------------------- |
-| `cream`   | `#faf7f3`   | Page background           |
-| `ink`     | `#111111`   | Primary text / solid btns |
-| `forest`  | `#123510`   | Accent / hover            |
-| `muted`   | `#999999`   | Secondary text            |
-| Font      | Inter       | All type                  |
+```bash
+npm run build
+npm run preview
+```
 
-Breakpoints follow Framer's: mobile `< 810px`, tablet `810–1279px`,
-desktop `≥ 1280px` (mapped to Tailwind `md` / `lg`).
+## Environment
+
+If you use the contact form, copy `.env.example` to `.env` and configure the Formspree form ID:
+
+```bash
+cp .env.example .env
+```
+
+```env
+VITE_FORMSPREE_ID=your-form-id
+```
 
 ## Structure
 
-```
+```text
 src/
-  components/      Reusable UI primitives
-    Button.tsx        Pill button + rolling-text hover
-    RollingText.tsx   Framer "RollingTextHover" recreation
-    Reveal.tsx        Scroll-triggered fade/rise wrapper
-    Navbar.tsx        Sticky nav (scroll state + mobile menu)
-    Footer.tsx
-  sections/        One file per page section, in render order
-    Hero.tsx  Bio.tsx  Services.tsx  Work.tsx
-    Testimonials.tsx  Articles.tsx  Contact.tsx
-  data/
-    content.ts     All copy/content (single source of truth)
-  App.tsx          Composition root
+  components/          Reusable UI components
+  sections/            Hero, bio, services, work, experience, and contact sections
+  data/content.ts      Static frontend content
+  App.tsx              Page composition
+  index.css            Global styles
+public/
+  apps/                Project application icons
+  hero/                Hero images
+  logos/               Technology and store logos
 ```
 
-All text content lives in [`src/data/content.ts`](src/data/content.ts) so copy
-edits never require touching layout code.
-
-## Notes
-
-- Project & article thumbnails use gradient placeholders standing in for the
-  original Framer-hosted images — drop real assets into `Work.tsx` / `Articles.tsx`.
-- The contact form is client-side only; wire it to your backend/Formspree as needed.
+The backend CMS lives in [`../backend/`](../backend/). It owns PostgreSQL content and the admin dashboard at http://localhost:3000/admin.
