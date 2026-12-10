@@ -1,9 +1,17 @@
-import { projects, type Project } from '../data/content'
-import { Reveal } from '../components/Reveal'
-import { StoreBadge } from '../components/StoreBadge'
-import { asset } from '../lib/asset'
+import { projects, type Project } from "../data/content";
+import { Reveal } from "../components/Reveal";
+import { StoreBadge } from "../components/StoreBadge";
+import { asset } from "../lib/asset";
 
-function AppCard({ title, category, description, tech, icon, android, ios }: Project) {
+function AppCard({
+  title,
+  category,
+  description,
+  tech,
+  icon,
+  android,
+  ios,
+}: Project) {
   return (
     <div className="group flex h-full flex-col gap-6 rounded-3xl border border-line bg-cream p-6 transition-colors duration-300 hover:border-ink/20 md:p-7">
       {/* Header: icon + name + category */}
@@ -20,7 +28,9 @@ function AppCard({ title, category, description, tech, icon, android, ios }: Pro
         </div>
       </div>
 
-      <p className="flex-1 text-sm leading-relaxed text-ink/70">{description}</p>
+      <p className="flex-1 text-sm leading-relaxed text-ink/70">
+        {description}
+      </p>
 
       {/* Tech tags */}
       <ul className="flex flex-wrap gap-2">
@@ -40,7 +50,7 @@ function AppCard({ title, category, description, tech, icon, android, ios }: Pro
         {ios && <StoreBadge store="ios" href={ios} />}
       </div>
     </div>
-  )
+  );
 }
 
 export function Work() {
@@ -62,7 +72,12 @@ export function Work() {
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, i) => (
-            <Reveal as="article" key={project.title} delay={(i % 3) * 0.08} className="h-full">
+            <Reveal
+              as="article"
+              key={project.title}
+              delay={(i % 3) * 0.08}
+              className="h-full"
+            >
               <AppCard {...project} />
             </Reveal>
           ))}
@@ -74,7 +89,7 @@ export function Work() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 /**
@@ -108,8 +123,8 @@ function ErcCard() {
             className="absolute inset-0 opacity-30"
             style={{
               backgroundImage:
-                'linear-gradient(rgba(250,247,243,0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(250,247,243,0.15) 1px,transparent 1px)',
-              backgroundSize: '20px 20px',
+                "linear-gradient(rgba(250,247,243,0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(250,247,243,0.15) 1px,transparent 1px)",
+              backgroundSize: "20px 20px",
             }}
           />
           <span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#eb4d6d] shadow-[0_0_0_6px_rgba(235,77,109,0.3)]" />
@@ -130,12 +145,15 @@ function ErcCard() {
       </div>
 
       <ul className="flex flex-wrap gap-2 border-t border-cream/10 pt-5">
-        {['Flutter', 'Google Maps SDK', 'Real-Time'].map((t) => (
-          <li key={t} className="rounded-full border border-cream/15 px-2.5 py-1 text-xs text-cream/70">
+        {["Flutter", "Google Maps SDK", "Real-Time"].map((t) => (
+          <li
+            key={t}
+            className="rounded-full border border-cream/15 px-2.5 py-1 text-xs text-cream/70"
+          >
             {t}
           </li>
         ))}
       </ul>
     </div>
-  )
+  );
 }
