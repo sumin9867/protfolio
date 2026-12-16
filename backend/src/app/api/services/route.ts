@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getServices } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
+import { revalidateTag } from "next/cache";
+
 
 export async function GET() {
     try {
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
                 order: (lastService?.order ?? -1) + 1,  // ← Auto-calculate order
             },
         });
+        revalidateTag("services", { expire: 0 });
 
         return NextResponse.json(service, { status: 201 });
     } catch (error) {
@@ -79,6 +82,7 @@ export async function PUT(req: NextRequest) {
                 items: body.items,
             },
         });
+        revalidateTag("services", { expire: 0 });
 
         return NextResponse.json(service, { status: 200 });
     }
@@ -108,6 +112,7 @@ export async function DELETE(req: NextRequest) {
         await prisma.service.delete({
             where: { id: body.id },
         });
+        revalidateTag("services", { expire: 0 });
 
         return NextResponse.json({ message: "Service deleted successfully" }, { status: 200 });
     } catch (error) {

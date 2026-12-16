@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjects } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
+import { revalidateTag } from "next/cache";
 
 export async function GET() {
     try {
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
             },
         });
 
+        revalidateTag("projects", { expire: 0 });
         return NextResponse.json(project, { status: 201 });
     } catch (error) {
         console.error("Error creating project:", error);
@@ -99,6 +101,7 @@ export async function PUT(req: NextRequest) {
                 ...(body.order !== undefined && { order: body.order }),
             },
         });
+        revalidateTag("projects", { expire: 0 });
 
         return NextResponse.json(project);
     } catch (error) {
@@ -129,6 +132,7 @@ export async function DELETE(req: NextRequest) {
         await prisma.project.delete({
             where: { id: parseInt(id) },
         });
+        revalidateTag("projects", { expire: 0 });
 
         return NextResponse.json({ success: true });
     } catch (error) {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getExperiences } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { revalidateTag } from "next/cache";
 
 export async function GET() {
     try {
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
                 order: (lastExp?.order ?? -1) + 1,
             },
         });
+        revalidateTag("experiences", { expire: 0 });
 
         return NextResponse.json(experience, { status: 201 });
     } catch (error) {
@@ -92,6 +94,7 @@ export async function PUT(req: NextRequest) {
                 ...(body.order !== undefined && { order: body.order }),
             },
         });
+        revalidateTag("experiences", { expire: 0 });
 
         return NextResponse.json(experience);
     } catch (error) {
@@ -123,6 +126,7 @@ export async function DELETE(req: NextRequest) {
         await prisma.experience.delete({
             where: { id: parseInt(id) },
         });
+        revalidateTag("experiences", { expire: 0 });
 
         return NextResponse.json({ success: true });
     } catch (error) {

@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
             },
         });
 
-        revalidateTag("testimonials", "max");
+        revalidateTag("testimonials", { expire: 0 });
         return NextResponse.json(testimonial, { status: 201 });
     } catch (error) {
         console.error("Error creating testimonial:", error);
@@ -92,7 +92,7 @@ export async function PUT(req: NextRequest) {
             },
         });
 
-        revalidateTag("testimonials", "max");
+        revalidateTag("testimonials", { expire: 0 });
         return NextResponse.json(testimonial);
     } catch (error) {
         console.error("Error updating testimonial:", error);
@@ -121,7 +121,7 @@ export async function DELETE(req: NextRequest) {
         }
 
         await prisma.testimonial.delete({ where: { id: id.data } });
-        revalidateTag("testimonials", "max");
+        revalidateTag("testimonials", { expire: 0 });
 
         return NextResponse.json({ success: true });
     } catch (error) {
