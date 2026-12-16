@@ -1,7 +1,10 @@
-import { experiences } from '../data/content'
+import { experiences as fallbackExperiences, type Experience as ExperienceItem } from '../data/content'
+import { useCmsData } from '../lib/api'
 import { Reveal } from '../components/Reveal'
 
 export function Experience() {
+  const experiences = useCmsData<ExperienceItem[]>('experiences', fallbackExperiences)
+
   return (
     <section id="experience" className="py-14 md:py-24 lg:py-28">
       <div className="container-x">

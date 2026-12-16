@@ -1,7 +1,21 @@
-import { services } from '../data/content'
+import { services as fallbackServices, type Service } from '../data/content'
+import { useCmsData } from '../lib/api'
 import { Reveal } from '../components/Reveal'
 
+type ApiService = { title: string; items: string[] }
+
+// The API is already sorted by `order`; the "01", "02"… numbers come from that position.
+function toServices(json: unknown): Service[] {
+  return (json as ApiService[]).map((s, i) => ({
+    index: String(i + 1).padStart(2, '0'),
+    title: s.title,
+    items: s.items,
+  }))
+}
+
 export function Services() {
+  const services = useCmsData('services', fallbackServices, toServices)
+
   return (
     <section id="services" className="py-14 md:py-24 lg:py-28">
       <div className="container-x">

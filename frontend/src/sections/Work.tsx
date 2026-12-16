@@ -1,4 +1,5 @@
-import { projects, type Project } from "../data/content";
+import { projects as fallbackProjects, type Project } from "../data/content";
+import { useCmsData } from "../lib/api";
 import { Reveal } from "../components/Reveal";
 import { StoreBadge } from "../components/StoreBadge";
 import { asset } from "../lib/asset";
@@ -53,7 +54,31 @@ function AppCard({
   );
 }
 
+type ApiProject = Omit<Project, "android" | "ios"> & {
+  androidUrl: string | null;
+  iosUrl: string | null;
+  featured: boolean;
+};
+
+// The API names the store links androidUrl/iosUrl and includes hidden projects:
+// keep only featured ones and rename the links to what AppCard expects.
+function toProjects(json: unknown): Project[] {
+  return (json as ApiProject[])
+    .filter((p) => p.featured)
+    .map((p) => ({
+      title: p.title,
+      category: p.category,
+      description: p.description,
+      tech: p.tech,
+      icon: p.icon,
+      android: p.androidUrl ?? undefined,
+      ios: p.iosUrl ?? undefined,
+    }));
+}
+
 export function Work() {
+  const projects = useCmsData("projects", fallbackProjects, toProjects);
+
   return (
     <section id="work" className="py-14 md:py-24 lg:py-28">
       <div className="container-x">

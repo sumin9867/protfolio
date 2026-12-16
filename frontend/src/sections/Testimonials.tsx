@@ -1,4 +1,5 @@
-import { testimonials, type Testimonial } from '../data/content'
+import { testimonials as fallbackTestimonials, type Testimonial } from '../data/content'
+import { useCmsData } from '../lib/api'
 import { Reveal } from '../components/Reveal'
 
 function Card({ quote, author, role, avatar }: Testimonial) {
@@ -29,6 +30,8 @@ function Card({ quote, author, role, avatar }: Testimonial) {
 }
 
 export function Testimonials() {
+  const testimonials = useCmsData<Testimonial[]>('testimonials', fallbackTestimonials)
+
   return (
     <section id="testimonials" className="py-14 md:py-24 lg:py-28">
       <div className="container-x">
