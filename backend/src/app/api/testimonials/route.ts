@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getTestimonials } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
+import { idSchema, validationError } from "@/lib/validation";
 
 const testimonialFields = {
     quote: z.string().trim().min(1, "quote is required"),
@@ -15,17 +16,10 @@ const testimonialFields = {
 const createTestimonialSchema = z.object(testimonialFields);
 
 const updateTestimonialSchema = z.object({
-    id: z.coerce.number().int().positive(),
+    id: idSchema,
     ...testimonialFields,
     order: z.coerce.number().int().nonnegative().optional(),
 });
-
-function validationError(error: z.ZodError) {
-    return NextResponse.json(
-        { error: "Invalid testimonial", details: error.flatten().fieldErrors },
-        { status: 400 },
-    );
-}
 
 export async function GET() {
     try {
@@ -47,7 +41,7 @@ export async function POST(req: NextRequest) {
         }
 
         const parsed = createTestimonialSchema.safeParse(await req.json());
-        if (!parsed.success) return validationError(parsed.error);
+        if (!parsed.success) return validationError("testimonial", parsed.error);
 
         const lastTestimonial = await prisma.testimonial.findFirst({
             orderBy: { order: "desc" },
@@ -80,7 +74,7 @@ export async function PUT(req: NextRequest) {
         }
 
         const parsed = updateTestimonialSchema.safeParse(await req.json());
-        if (!parsed.success) return validationError(parsed.error);
+        if (!parsed.success) return validationError("testimonial", parsed.error);
 
         const { id, order, ...fields } = parsed.data;
         const testimonial = await prisma.testimonial.update({
@@ -109,16 +103,8 @@ export async function DELETE(req: NextRequest) {
             return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
         }
 
-        const id = z.coerce.number().int().positive().safeParse(
-            new URL(req.url).searchParams.get("id"),
-        );
-
-        if (!id.success) {
-            return NextResponse.json(
-                { error: "A positive testimonial id is required" },
-                { status: 400 },
-            );
-        }
+        const id = idSchema.safeParse(new URL(req.url).searchParams.get("id"));
+        if (!id.success) return validationError("testimonial id", id.error);
 
         await prisma.testimonial.delete({ where: { id: id.data } });
         revalidateTag("testimonials", { expire: 0 });

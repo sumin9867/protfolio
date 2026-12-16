@@ -1,9 +1,23 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getServices } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { revalidateTag } from "next/cache";
+import { idSchema, validationError } from "@/lib/validation";
 
+const serviceFields = {
+    title: z.string().trim().min(1, "title is required"),
+    items: z.array(z.string().trim().min(1)).min(1, "add at least one item"),
+};
+
+const createServiceSchema = z.object(serviceFields);
+
+const updateServiceSchema = z.object({
+    id: idSchema,
+    ...serviceFields,
+    order: z.coerce.number().int().nonnegative().optional(),
+});
 
 export async function GET() {
     try {
@@ -24,17 +38,10 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
         }
 
-        const body = await req.json();
+        const parsed = createServiceSchema.safeParse(await req.json());
+        if (!parsed.success) return validationError("service", parsed.error);
 
-        // Validate: title (string) and items (array) are required
-        if (!body.title || !Array.isArray(body.items)) {
-            return NextResponse.json(
-                { error: "Title (string) and items (array) are required" },
-                { status: 400 }
-            );
-        }
-
-        // Get highest order to append at end
+        // Highest order so far, so the new service goes at the end
         const lastService = await prisma.service.findFirst({
             orderBy: { order: "desc" },
             select: { order: true },
@@ -42,13 +49,12 @@ export async function POST(req: NextRequest) {
 
         const service = await prisma.service.create({
             data: {
-                title: body.title,
-                items: body.items,           // ← Array of strings
-                order: (lastService?.order ?? -1) + 1,  // ← Auto-calculate order
+                ...parsed.data,
+                order: (lastService?.order ?? -1) + 1,
             },
         });
-        revalidateTag("services", { expire: 0 });
 
+        revalidateTag("services", { expire: 0 });
         return NextResponse.json(service, { status: 201 });
     } catch (error) {
         console.error("Error creating service:", error);
@@ -65,28 +71,19 @@ export async function PUT(req: NextRequest) {
             return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
         }
 
-        const body = await req.json();
+        const parsed = updateServiceSchema.safeParse(await req.json());
+        if (!parsed.success) return validationError("service", parsed.error);
 
-
-        if (!body.id || !body.title || !Array.isArray(body.items)) {
-            return NextResponse.json(
-                { error: "ID, title (string) and items (array) are required" },
-                { status: 400 }
-            );
-        }
+        const { id, ...fields } = parsed.data;
 
         const service = await prisma.service.update({
-            where: { id: body.id },
-            data: {
-                title: body.title,
-                items: body.items,
-            },
+            where: { id },
+            data: fields,
         });
-        revalidateTag("services", { expire: 0 });
 
-        return NextResponse.json(service, { status: 200 });
-    }
-    catch (error) {
+        revalidateTag("services", { expire: 0 });
+        return NextResponse.json(service);
+    } catch (error) {
         console.error("Error updating service:", error);
         return NextResponse.json(
             { error: "Failed to update service" },
@@ -94,27 +91,21 @@ export async function PUT(req: NextRequest) {
         );
     }
 }
+
 export async function DELETE(req: NextRequest) {
     try {
         if (!await getCurrentUser()) {
             return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
         }
 
-        const body = await req.json();
+        // Same as the other routes: DELETE /api/services?id=5
+        const id = idSchema.safeParse(new URL(req.url).searchParams.get("id"));
+        if (!id.success) return validationError("service id", id.error);
 
-        if (!body.id) {
-            return NextResponse.json(
-                { error: "ID is required" },
-                { status: 400 }
-            );
-        }
+        await prisma.service.delete({ where: { id: id.data } });
 
-        await prisma.service.delete({
-            where: { id: body.id },
-        });
         revalidateTag("services", { expire: 0 });
-
-        return NextResponse.json({ message: "Service deleted successfully" }, { status: 200 });
+        return NextResponse.json({ success: true });
     } catch (error) {
         console.error("Error deleting service:", error);
         return NextResponse.json(

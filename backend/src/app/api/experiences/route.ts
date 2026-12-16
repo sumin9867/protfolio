@@ -1,8 +1,25 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { getCurrentUser } from "@/lib/auth";
 import { getExperiences } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
-import { revalidateTag } from "next/cache";
+import { idSchema, validationError } from "@/lib/validation";
+
+const experienceFields = {
+    role: z.string().trim().min(1, "role is required"),
+    company: z.string().trim().min(1, "company is required"),
+    period: z.string().trim().min(1, "period is required"), // shown as typed, e.g. "Feb 2025 – Present"
+    points: z.array(z.string().trim().min(1)).min(1, "add at least one point"),
+};
+
+const createExperienceSchema = z.object(experienceFields);
+
+const updateExperienceSchema = z.object({
+    id: idSchema,
+    ...experienceFields,
+    order: z.coerce.number().int().nonnegative().optional(),
+});
 
 export async function GET() {
     try {
@@ -19,28 +36,12 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
     try {
-        const user = await getCurrentUser();
-
-        if (!user) {
+        if (!await getCurrentUser()) {
             return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
         }
-        const body = await req.json();
 
-        const required = ["role", "company", "period", "points"];
-        for (const field of required) {
-            if (!body[field]) {
-                return NextResponse.json(
-                    { error: `Missing required field: ${field}` },
-                    { status: 400 }
-                );
-            }
-        }
-        if (!Array.isArray(body.points)) {
-            return NextResponse.json(
-                { error: "points must be an array" },
-                { status: 400 }
-            );
-        }
+        const parsed = createExperienceSchema.safeParse(await req.json());
+        if (!parsed.success) return validationError("experience", parsed.error);
 
         const lastExp = await prisma.experience.findFirst({
             orderBy: { order: "desc" },
@@ -49,15 +50,12 @@ export async function POST(req: NextRequest) {
 
         const experience = await prisma.experience.create({
             data: {
-                role: body.role,
-                company: body.company,
-                period: body.period,
-                points: body.points,
+                ...parsed.data,
                 order: (lastExp?.order ?? -1) + 1,
             },
         });
-        revalidateTag("experiences", { expire: 0 });
 
+        revalidateTag("experiences", { expire: 0 });
         return NextResponse.json(experience, { status: 201 });
     } catch (error) {
         console.error("Error creating experience:", error);
@@ -70,32 +68,21 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
     try {
-        const user = await getCurrentUser();
-
-        if (!user) {
+        if (!await getCurrentUser()) {
             return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
         }
-        const body = await req.json();
 
-        if (!body.id) {
-            return NextResponse.json(
-                { error: "Experience id is required" },
-                { status: 400 }
-            );
-        }
+        const parsed = updateExperienceSchema.safeParse(await req.json());
+        if (!parsed.success) return validationError("experience", parsed.error);
+
+        const { id, ...fields } = parsed.data;
 
         const experience = await prisma.experience.update({
-            where: { id: body.id },
-            data: {
-                role: body.role,
-                company: body.company,
-                period: body.period,
-                points: body.points,
-                ...(body.order !== undefined && { order: body.order }),
-            },
+            where: { id },
+            data: fields,
         });
-        revalidateTag("experiences", { expire: 0 });
 
+        revalidateTag("experiences", { expire: 0 });
         return NextResponse.json(experience);
     } catch (error) {
         console.error("Error updating experience:", error);
@@ -108,26 +95,16 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
     try {
-        const user = await getCurrentUser();
-
-        if (!user) {
+        if (!await getCurrentUser()) {
             return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
         }
-        const { searchParams } = new URL(req.url);
-        const id = searchParams.get("id");
 
-        if (!id) {
-            return NextResponse.json(
-                { error: "Experience id is required" },
-                { status: 400 }
-            );
-        }
+        const id = idSchema.safeParse(new URL(req.url).searchParams.get("id"));
+        if (!id.success) return validationError("experience id", id.error);
 
-        await prisma.experience.delete({
-            where: { id: parseInt(id) },
-        });
+        await prisma.experience.delete({ where: { id: id.data } });
+
         revalidateTag("experiences", { expire: 0 });
-
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error("Error deleting experience:", error);
