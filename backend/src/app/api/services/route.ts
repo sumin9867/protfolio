@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getServices } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { idSchema, validationError } from "@/lib/validation";
+import { idSchema, isNotFound, validationError } from "@/lib/validation";
 
 const serviceFields = {
     title: z.string().trim().min(1, "title is required"),
@@ -84,6 +84,9 @@ export async function PUT(req: NextRequest) {
         revalidateTag("services", { expire: 0 });
         return NextResponse.json(service);
     } catch (error) {
+        if (isNotFound(error)) {
+            return NextResponse.json({ error: "Service not found" }, { status: 404 });
+        }
         console.error("Error updating service:", error);
         return NextResponse.json(
             { error: "Failed to update service" },
@@ -107,6 +110,9 @@ export async function DELETE(req: NextRequest) {
         revalidateTag("services", { expire: 0 });
         return NextResponse.json({ success: true });
     } catch (error) {
+        if (isNotFound(error)) {
+            return NextResponse.json({ error: "Service not found" }, { status: 404 });
+        }
         console.error("Error deleting service:", error);
         return NextResponse.json(
             { error: "Failed to delete service" },

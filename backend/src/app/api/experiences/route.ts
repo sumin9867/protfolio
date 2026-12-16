@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getExperiences } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { idSchema, validationError } from "@/lib/validation";
+import { idSchema, isNotFound, validationError } from "@/lib/validation";
 
 const experienceFields = {
     role: z.string().trim().min(1, "role is required"),
@@ -85,6 +85,9 @@ export async function PUT(req: NextRequest) {
         revalidateTag("experiences", { expire: 0 });
         return NextResponse.json(experience);
     } catch (error) {
+        if (isNotFound(error)) {
+            return NextResponse.json({ error: "Experience not found" }, { status: 404 });
+        }
         console.error("Error updating experience:", error);
         return NextResponse.json(
             { error: "Failed to update experience" },
@@ -107,6 +110,9 @@ export async function DELETE(req: NextRequest) {
         revalidateTag("experiences", { expire: 0 });
         return NextResponse.json({ success: true });
     } catch (error) {
+        if (isNotFound(error)) {
+            return NextResponse.json({ error: "Experience not found" }, { status: 404 });
+        }
         console.error("Error deleting experience:", error);
         return NextResponse.json(
             { error: "Failed to delete experience" },

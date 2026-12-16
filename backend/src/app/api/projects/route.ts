@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjects } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { idSchema, validationError } from "@/lib/validation";
+import { idSchema, isNotFound, validationError } from "@/lib/validation";
 
 const projectFields = {
     title: z.string().trim().min(1, "title is required"),
@@ -95,6 +95,9 @@ export async function PUT(req: NextRequest) {
         revalidateTag("projects", { expire: 0 });
         return NextResponse.json(project);
     } catch (error) {
+        if (isNotFound(error)) {
+            return NextResponse.json({ error: "Project not found" }, { status: 404 });
+        }
         console.error("Error updating project:", error);
         return NextResponse.json(
             { error: "Failed to update project" },
@@ -117,6 +120,9 @@ export async function DELETE(req: NextRequest) {
         revalidateTag("projects", { expire: 0 });
         return NextResponse.json({ success: true });
     } catch (error) {
+        if (isNotFound(error)) {
+            return NextResponse.json({ error: "Project not found" }, { status: 404 });
+        }
         console.error("Error deleting project:", error);
         return NextResponse.json(
             { error: "Failed to delete project" },

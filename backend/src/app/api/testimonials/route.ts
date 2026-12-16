@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getTestimonials } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
-import { idSchema, validationError } from "@/lib/validation";
+import { idSchema, isNotFound, validationError } from "@/lib/validation";
 
 const testimonialFields = {
     quote: z.string().trim().min(1, "quote is required"),
@@ -89,6 +89,9 @@ export async function PUT(req: NextRequest) {
         revalidateTag("testimonials", { expire: 0 });
         return NextResponse.json(testimonial);
     } catch (error) {
+        if (isNotFound(error)) {
+            return NextResponse.json({ error: "Testimonial not found" }, { status: 404 });
+        }
         console.error("Error updating testimonial:", error);
         return NextResponse.json(
             { error: "Failed to update testimonial" },
@@ -111,6 +114,9 @@ export async function DELETE(req: NextRequest) {
 
         return NextResponse.json({ success: true });
     } catch (error) {
+        if (isNotFound(error)) {
+            return NextResponse.json({ error: "Testimonial not found" }, { status: 404 });
+        }
         console.error("Error deleting testimonial:", error);
         return NextResponse.json(
             { error: "Failed to delete testimonial" },
