@@ -124,11 +124,11 @@ export function Work() {
  */
 function ErcCard() {
   return (
-    <div className="group flex h-full flex-col gap-6 overflow-hidden rounded-3xl border border-line bg-ink p-6 text-cream md:p-7">
+    <div className="group flex h-full flex-col gap-6 overflow-hidden rounded-3xl border border-line bg-cream p-6 text-ink transition-colors duration-300 hover:border-ink/20 md:p-7">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-semibold tracking-tighter">ERC</h3>
-          <p className="text-sm text-cream/50">Emergency Response Control</p>
+          <p className="text-sm text-muted">Emergency Response Control</p>
         </div>
         <span className="flex items-center gap-1.5 rounded-full bg-[#eb4d6d]/15 px-2.5 py-1 text-xs font-medium text-[#eb4d6d]">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#eb4d6d]" />
@@ -138,42 +138,42 @@ function ErcCard() {
 
       {/* Mini dashboard mock */}
       <div className="flex-1 space-y-3">
-        <div className="rounded-2xl bg-cream/[0.06] p-4">
-          <p className="text-xs text-cream/50">Emergency Type</p>
+        <div className="rounded-2xl bg-ink/[0.04] p-4">
+          <p className="text-xs text-muted">Emergency Type</p>
           <p className="mt-1 text-base font-semibold">Fire · Ward 12</p>
         </div>
-        <div className="relative h-24 overflow-hidden rounded-2xl bg-cream/[0.06]">
+        <div className="relative h-24 overflow-hidden rounded-2xl bg-ink/[0.04]">
           {/* Faux live map grid */}
           <div
             className="absolute inset-0 opacity-30"
             style={{
               backgroundImage:
-                "linear-gradient(rgba(250,247,243,0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(250,247,243,0.15) 1px,transparent 1px)",
+                "linear-gradient(rgba(17,17,17,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(17,17,17,0.08) 1px,transparent 1px)",
               backgroundSize: "20px 20px",
             }}
           />
           <span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#eb4d6d] shadow-[0_0_0_6px_rgba(235,77,109,0.3)]" />
-          <span className="absolute bottom-2 left-3 text-[10px] text-cream/40">
+          <span className="absolute bottom-2 left-3 text-[10px] text-ink/40">
             27.6710° N, 85.4298° E
           </span>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-cream/[0.06] p-3">
-            <p className="text-xs text-cream/50">Sirens</p>
+          <div className="rounded-2xl bg-ink/[0.04] p-3">
+            <p className="text-xs text-muted">Sirens</p>
             <p className="text-sm font-semibold">8 active</p>
           </div>
-          <div className="rounded-2xl bg-cream/[0.06] p-3">
-            <p className="text-xs text-cream/50">Municipalities</p>
+          <div className="rounded-2xl bg-ink/[0.04] p-3">
+            <p className="text-xs text-muted">Municipalities</p>
             <p className="text-sm font-semibold">5 connected</p>
           </div>
         </div>
       </div>
 
-      <ul className="flex flex-wrap gap-2 border-t border-cream/10 pt-5">
+      <ul className="flex flex-wrap gap-2 border-t border-line pt-5">
         {["Flutter", "Google Maps SDK", "Real-Time"].map((t) => (
           <li
             key={t}
-            className="rounded-full border border-cream/15 px-2.5 py-1 text-xs text-cream/70"
+            className="rounded-full border border-line px-2.5 py-1 text-xs text-ink/70"
           >
             {t}
           </li>
