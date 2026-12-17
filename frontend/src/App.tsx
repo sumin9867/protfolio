@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { Intro } from './sections/Intro'
@@ -8,8 +9,16 @@ import { Experience } from './sections/Experience'
 import { Testimonials } from './sections/Testimonials'
 import { Contact } from './sections/Contact'
 import { SwarmRebuild } from './components/swarm/SwarmRebuild'
+import { SwarmToggle, readSwarmEnabled, saveSwarmEnabled } from './components/SwarmToggle'
 
 export default function App() {
+  // Visitors can switch the build animation off; the choice is remembered.
+  const [swarmOn, setSwarmOn] = useState(readSwarmEnabled)
+  const toggleSwarm = (on: boolean) => {
+    saveSwarmEnabled(on)
+    setSwarmOn(on)
+  }
+
   return (
     <>
       <Navbar />
@@ -23,7 +32,11 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-      <SwarmRebuild cursorCount={40} speed={1} buildOnScroll sound autoRun showTrigger={false} showHud={false} />
+      {/* Unmounting stops the run and reveals the whole page; mounting rebuilds it. */}
+      {swarmOn && (
+        <SwarmRebuild cursorCount={40} speed={1.6} buildOnScroll sound autoRun showTrigger={false} showHud={false} />
+      )}
+      <SwarmToggle on={swarmOn} onChange={toggleSwarm} />
     </>
   )
 }

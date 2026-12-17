@@ -121,9 +121,9 @@ export function Hero({ slotRef }: { slotRef?: RefObject<HTMLDivElement> }) {
           scroll. Mobile: a static image, since there's no scroll travel. */}
       <div ref={slotRef} className="relative z-10 mt-10 h-44 w-36 md:h-52 md:w-40">
         <motion.img
-          src={asset('/hero/sumin.png')}
+          src={asset('/hero/sumin.webp')}
           alt="Portrait of Sumin"
-          className="h-full w-full overflow-hidden rounded-2xl object-cover md:hidden"
+          className="h-full w-full object-contain md:hidden"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.55 }}

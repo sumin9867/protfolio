@@ -92,10 +92,10 @@ function TravellingPortrait({
   const width = useTransform(p, [0, 1], [from.width, to.width])
   const height = useTransform(p, [0, 1], [from.height, to.height])
 
-  // Subtle tilt mid-travel that resolves to perfectly upright at both
-  // ends (hero start and bio landing), so the portrait never leans at rest.
-  // `clamp` prevents the spring's overshoot from tilting it past upright.
-  const rotate = useTransform(p, [0, 0.5, 1], [0, -6, 0], { clamp: true })
+  // One full turn while it travels: upright in the hero, spins as you scroll,
+  // and lands upright again in the bio. Scrolling back up spins it in reverse.
+  // `clamp` stops the spring's overshoot from leaving it tilted at either end.
+  const rotate = useTransform(p, [0, 1], [0, 360], { clamp: true })
 
   // Convert centers to top-left offsets for absolute positioning.
   const left = useTransform([cx, width], ([c, w]: number[]) => c - w / 2)
@@ -104,12 +104,12 @@ function TravellingPortrait({
   return (
     <motion.div
       style={{ top, left, width, height, rotate }}
-      className="pointer-events-none absolute z-30 hidden origin-center overflow-hidden rounded-3xl shadow-[0_30px_80px_rgba(0,0,0,0.18)] md:block"
+      className="pointer-events-none absolute z-30 hidden origin-center md:block"
     >
       <img
-        src={asset('/hero/sumin.png')}
+        src={asset('/hero/sumin.webp')}
         alt="Portrait of Sumin"
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
       />
     </motion.div>
   )

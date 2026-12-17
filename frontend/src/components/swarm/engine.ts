@@ -63,6 +63,8 @@ interface Item {
   el: Element
   /** Built by typing (owns text) rather than dragging. */
   text: boolean
+  /** What sort of piece it is — decides which role prefers it. */
+  kind: Kind
   /** Viewport rect, measured while the page was scrolled to (sx, sy). */
   vx: number
   vy: number
@@ -79,6 +81,11 @@ interface Item {
   assigned: boolean
   done: boolean
 }
+
+/** card = panel/pill/button surface, media = image/icon/explicit block, label = short text (code-ish), copy = longer content. */
+type Kind = 'card' | 'media' | 'label' | 'copy'
+/** Short text (buttons, tags, nav links) goes to developers; longer copy to the typist. */
+const LABEL_CHARS = 32
 
 interface Clip {
   l: number
@@ -186,9 +193,13 @@ function scan(full: boolean): Item[] {
           r.left < vw &&
           (fixed || full || (r.bottom > 0 && r.top < vh))
         if (visible) {
+          const kind: Kind = text
+            ? (el.textContent ?? '').trim().length <= LABEL_CHARS ? 'label' : 'copy'
+            : composite ? 'card' : 'media'
           out.push({
             el,
             text,
+            kind,
             vx: r.left,
             vy: r.top,
             w: r.width,
@@ -268,14 +279,40 @@ function locate(ty: Typing, idx: number): [Text, number] {
 /* ------------------------------------------------------------------ */
 
 const PALETTE = ['#ff5a5f', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16', '#06b6d4', '#e11d48']
-const NAMES = ['Builder', 'Designer', 'Typist', 'Nova', 'Atlas', 'Pixel', 'Flux', 'Echo', 'Iris', 'Juno', 'Orbit', 'Sol']
+/**
+ * The team. Each role has a job:
+ *  - UI/UX designers place blocks (images, icons, sections) with selection boxes + guides.
+ *  - Developers write the code-ish bits: buttons, labels, tags, links.
+ *  - The builder assembles cards and panels.
+ *  - The typist types the content: headings and paragraphs.
+ * Bigger swarms repeat the team in this order.
+ */
+type Job = 'design' | 'code' | 'build' | 'type'
+const TEAM: { name: string; job: Job }[] = [
+  { name: 'Jr UI/UX', job: 'design' },
+  { name: 'Sr UI/UX', job: 'design' },
+  { name: 'Developer', job: 'code' },
+  { name: 'Developer', job: 'code' },
+  { name: 'Builder', job: 'build' },
+  { name: 'Typist', job: 'type' },
+]
+/** Which kinds of piece each job reaches for first (falls back to anything so nothing stalls). */
+const PREFERS: Record<Job, Kind[]> = {
+  design: ['media'],
+  code: ['label'],
+  build: ['card'],
+  type: ['copy', 'label'],
+}
+/** Developers and the typist type text in; designers and the builder drag blocks into place. */
+const TYPES: Record<Job, boolean> = { design: false, code: true, build: false, type: true }
 /** How many cursors carry a name badge (the rest are plain arrows). */
-const BADGED = 5
+const BADGED = TEAM.length
 
 /** Agent identity — shared with the HUD so avatars match cursors. */
 export function agentAt(i: number) {
   return {
-    name: NAMES[i % NAMES.length],
+    name: TEAM[i % TEAM.length].name,
+    job: TEAM[i % TEAM.length].job,
     // Hand-picked colours first, then golden-angle hues for big swarms.
     color: i < PALETTE.length ? PALETTE[i] : `hsl(${Math.round((i * 137.508) % 360)} 78% 55%)`,
   }
@@ -303,6 +340,9 @@ interface Cursor {
   caretEl: HTMLDivElement
   sel: HTMLDivElement
   color: string
+  job: Job
+  /** Position in the team — sets its spot in the parking column. */
+  idx: number
   x: number
   y: number
   phase: Phase
@@ -418,7 +458,7 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
   const start = performance.now()
   const stagger = Math.min(90, 1800 / count)
   const cursors: Cursor[] = Array.from({ length: count }, (_, i) => {
-    const { name, color } = agentAt(i)
+    const { name, color, job } = agentAt(i)
     const badge = opts.showNames && i < BADGED ? `<span class="swarm-badge">${name}</span>` : ''
     const el = div('swarm-cursor', ARROW_SVG + IBEAM_SVG + badge)
     el.style.setProperty('--c', color)
@@ -435,6 +475,8 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
       caretEl,
       sel,
       color,
+      job,
+      idx: i,
       x: p.x,
       y: p.y,
       phase: 'idle',
@@ -535,15 +577,39 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
     else if (x > vw + far) c.x = sx + vw + EDGE
   }
 
-  /** Idle cursors drift around the viewport so the swarm feels alive. */
+  /**
+   * Idle cursors (nothing left to build in view) huddle together, overlapping,
+   * near the right edge so visitors can read the page undisturbed. The six
+   * named team members stand in front, stacked so every name tag stays readable.
+   */
   const wander = (c: Cursor, sx: number, sy: number, now: number) => {
     bringIntoReach(c, sx, sy)
-    const a = Math.random() * Math.PI * 2
-    const d = 80 + Math.random() * 240
-    const tx = clamp(c.x + Math.cos(a) * d, sx + 30, sx + vw - 30)
-    const ty = clamp(c.y + Math.sin(a) * d, sy + 30, sy + vh - 30)
+    // Leave room on the right for the name tags (clientWidth excludes the scrollbar).
+    const cx = sx + document.documentElement.clientWidth - 170
+    const cy = sy + vh / 2
+    let ox: number
+    let oy: number
+    const named = opts.showNames && c.idx < BADGED
+    if (named) {
+      // Front row: a loose vertical stack, one tag per line.
+      ox = (c.idx % 2) * 10 - 5
+      oy = (c.idx - (BADGED - 1) / 2) * 22
+      c.el.style.zIndex = '4'
+    } else {
+      // Everyone else: a sunflower-spiral blob behind them, packed so arrows overlap.
+      const k = c.idx - (opts.showNames ? BADGED : 0)
+      const r = 7 * Math.sqrt(k + 1)
+      const a = k * 2.39996
+      ox = Math.cos(a) * r - 18
+      oy = Math.sin(a) * r * 1.6
+      c.el.style.zIndex = '3'
+    }
+    const tx = cx + ox + (Math.random() - 0.5) * 3
+    const ty = cy + oy + (Math.random() - 0.5) * 3
+    const parked = Math.hypot(tx - c.x, ty - c.y) < 30
     plan(c, tx, ty, now)
-    c.dur = (900 + Math.random() * 1100) / speed
+    // Already in the bunch: just a slow, tiny sway.
+    if (parked) c.dur = (1600 + Math.random() * 1200) / speed
     c.phase = 'wander'
   }
 
@@ -557,16 +623,24 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
   const lookahead = clamp(count, 3, 8)
   /** Take the closest of the next few queued items — keeps order, avoids criss-crossing. */
   const pick = (c: Cursor, sx: number, sy: number) => {
-    let best = 0
-    let bestD = Infinity
-    for (let i = 0; i < Math.min(queue.length, lookahead); i++) {
-      const p = point(queue[i], sx, sy)
-      const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2
-      if (d < bestD) {
-        bestD = d
-        best = i
+    const wanted = PREFERS[c.job]
+    const nearest = (window: number, ok: (it: Item) => boolean) => {
+      let best = -1
+      let bestD = Infinity
+      for (let i = 0; i < Math.min(queue.length, window); i++) {
+        if (!ok(queue[i])) continue
+        const p = point(queue[i], sx, sy)
+        const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2
+        if (d < bestD) {
+          bestD = d
+          best = i
+        }
       }
+      return best
     }
+    // Own job first (looking a bit further ahead), otherwise help with whatever is next.
+    let best = nearest(lookahead * 2, (it) => wanted.includes(it.kind))
+    if (best < 0) best = nearest(lookahead, () => true)
     const it = queue.splice(best, 1)[0]
     it.queued = false
     it.assigned = true
@@ -833,7 +907,7 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
           bringIntoReach(c, sx, sy)
           c.item = pick(c, sx, sy)
           c.hurry = hurry
-          if (c.item.text && highlight) {
+          if (c.item.text && highlight && TYPES[c.job]) {
             const s = slot(c.item, sx, sy)
             showSel(c, c.item, s.x, s.y)
             const p = point(c.item, sx, sy)
@@ -863,7 +937,7 @@ export function startSwarm(stage: HTMLElement, opts: SwarmOptions): SwarmRun {
             else if (c.phase === 'wander') {
               c.phase = 'idle'
               c.nextWander = now + 300 + Math.random() * 1500
-            } else if (c.item!.text && highlight) beginType(c, now, sx, sy)
+            } else if (c.item!.text && highlight && TYPES[c.job]) beginType(c, now, sx, sy)
             else grab(c, now)
           }
           break
