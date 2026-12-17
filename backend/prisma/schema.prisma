@@ -1,0 +1,86 @@
+// Prisma schema: describes the database tables.
+// Each `model` becomes one table; each line inside it becomes one column.
+// After changing this file, run `npx prisma migrate dev` to update the database.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── CMS content ────────────────────────────────────────────────
+
+// "Expertise" section. The 01, 02… numbers on the site are worked out
+// from `order`, so they're not stored.
+model Service {
+  id        Int      @id @default(autoincrement())
+  title     String
+  items     String[] // e.g. ["Flutter", "Dart"]; Postgres supports list columns
+  order     Int      @default(0) // lower numbers show first
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// "Work" section.
+model Project {
+  id          Int      @id @default(autoincrement())
+  title       String
+  category    String
+  description String
+  tech        String[]
+  icon        String // image path or URL, e.g. "/apps/kataho.png"
+  androidUrl  String? // `?` = optional (can be NULL)
+  iosUrl      String?
+  featured    Boolean  @default(true) // only featured projects appear on the homepage
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Experience {
+  id        Int      @id @default(autoincrement())
+  role      String
+  company   String
+  period    String // shown as typed, e.g. "Feb 2025 – Present"
+  points    String[]
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Testimonial {
+  id        Int      @id @default(autoincrement())
+  quote     String
+  author    String
+  role      String
+  avatar    String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Admin login ────────────────────────────────────────────────
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique // no two users can share an email
+  passwordHash String // never the password itself, only its hash
+  createdAt    DateTime  @default(now())
+  sessions     Session[] // one user → many sessions (one per logged-in browser)
+}
+
+// A row here means "this browser is logged in". The browser's cookie holds
+// a random token; we store only a hash of it, so a leaked database can't be
+// used to log in.
+model Session {
+  id        String   @id // hash of the cookie token
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

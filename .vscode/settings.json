@@ -1,0 +1,23 @@
+{
+  // Format the file every time you press Ctrl+S
+  "editor.formatOnSave": true,
+
+  // Use Prettier as the formatter by default
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // Extra actions that run on save
+  "editor.codeActionsOnSave": {
+    // Add imports for anything you used but haven't imported yet
+    "source.addMissingImports.ts": "explicit",
+    // Fix ESLint problems that can be fixed automatically
+    "source.fixAll.eslint": "explicit"
+  },
+
+  // Prefer imports like "@/lib/prisma" over "../../lib/prisma"
+  "typescript.preferences.importModuleSpecifier": "non-relative",
+
+  // .prisma files use the Prisma extension's formatter
+  "[prisma]": {
+    "editor.defaultFormatter": "Prisma.prisma"
+  }
+}
