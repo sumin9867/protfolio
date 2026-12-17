@@ -1,0 +1,724 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,"[project]/src/app/admin/AdminDashboard.tsx [app-client] (ecmascript)",((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>AdminDashboard
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/compiled/react/jsx-dev-runtime.js [app-client] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/compiled/react/index.js [app-client] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$router$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/router.js [app-client] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$shared$2f$lib$2f$router$2f$router$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/shared/lib/router/router.js [app-client] (ecmascript)");
+;
+var _s = __turbopack_context__.k.signature();
+"use client";
+;
+;
+;
+const sections = [
+    {
+        key: "projects",
+        label: "Projects",
+        singular: "Project"
+    },
+    {
+        key: "services",
+        label: "Services",
+        singular: "Service"
+    },
+    {
+        key: "experiences",
+        label: "Experience",
+        singular: "Experience"
+    },
+    {
+        key: "testimonials",
+        label: "Testimonials",
+        singular: "Testimonial"
+    }
+];
+const emptyRecords = {
+    projects: [],
+    services: [],
+    experiences: [],
+    testimonials: []
+};
+const emptyForm = {
+    projects: {
+        title: "",
+        category: "",
+        description: "",
+        tech: "",
+        icon: "",
+        androidUrl: "",
+        iosUrl: "",
+        featured: "true"
+    },
+    services: {
+        title: "",
+        items: ""
+    },
+    experiences: {
+        role: "",
+        company: "",
+        period: "",
+        points: ""
+    },
+    testimonials: {
+        quote: "",
+        author: "",
+        role: "",
+        avatar: ""
+    }
+};
+const arrayFields = {
+    projects: [
+        "tech"
+    ],
+    services: [
+        "items"
+    ],
+    experiences: [
+        "points"
+    ],
+    testimonials: []
+};
+function displayValue(item, field) {
+    const value = item[field];
+    return Array.isArray(value) ? value.join(", ") : String(value ?? "—");
+}
+function AdminDashboard() {
+    _s();
+    const [active, setActive] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("projects");
+    const [records, setRecords] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(emptyRecords);
+    const [form, setForm] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(emptyForm.projects);
+    const [editingId, setEditingId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [loading, setLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(true);
+    const [saving, setSaving] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [message, setMessage] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
+    const [error, setError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
+    const currentSection = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useMemo"])({
+        "AdminDashboard.useMemo[currentSection]": ()=>sections.find({
+                "AdminDashboard.useMemo[currentSection]": (section)=>section.key === active
+            }["AdminDashboard.useMemo[currentSection]"])
+    }["AdminDashboard.useMemo[currentSection]"], [
+        active
+    ]);
+    async function logout() {
+        await fetch("/api/auth/logout", {
+            method: "POST"
+        });
+        __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$shared$2f$lib$2f$router$2f$router$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].push("/admin");
+        __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$shared$2f$lib$2f$router$2f$router$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].refresh();
+    }
+    async function loadRecords() {
+        setLoading(true);
+        setError("");
+        try {
+            const responses = await Promise.all(sections.map((section)=>fetch(`/api/${section.key}`)));
+            if (responses.some((response)=>!response.ok)) {
+                throw new Error("Unable to load dashboard data");
+            }
+            const data = await Promise.all(responses.map((response)=>response.json()));
+            setRecords({
+                projects: data[0],
+                services: data[1],
+                experiences: data[2],
+                testimonials: data[3]
+            });
+        } catch (loadError) {
+            setError(loadError instanceof Error ? loadError.message : "Unable to load data");
+        } finally{
+            setLoading(false);
+        }
+    }
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
+        "AdminDashboard.useEffect": ()=>{
+            const timer = window.setTimeout({
+                "AdminDashboard.useEffect.timer": ()=>{
+                    void loadRecords();
+                }
+            }["AdminDashboard.useEffect.timer"], 0);
+            return ({
+                "AdminDashboard.useEffect": ()=>window.clearTimeout(timer)
+            })["AdminDashboard.useEffect"];
+        }
+    }["AdminDashboard.useEffect"], []);
+    function chooseSection(section) {
+        setActive(section);
+        setEditingId(null);
+        setForm({
+            ...emptyForm[section]
+        });
+        setMessage("");
+        setError("");
+    }
+    function editRecord(item) {
+        const nextForm = {
+            ...emptyForm[active]
+        };
+        for (const field of Object.keys(nextForm)){
+            const value = item[field];
+            nextForm[field] = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+        }
+        setEditingId(item.id);
+        setForm(nextForm);
+        setMessage("");
+        setError("");
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+    function resetForm() {
+        setEditingId(null);
+        setForm({
+            ...emptyForm[active]
+        });
+        setError("");
+        setMessage("");
+    }
+    async function saveRecord(event) {
+        event.preventDefault();
+        setSaving(true);
+        setError("");
+        setMessage("");
+        const payload = {
+            ...form
+        };
+        for (const field of arrayFields[active]){
+            payload[field] = form[field].split(",").map((value)=>value.trim()).filter(Boolean);
+        }
+        if (active === "projects") {
+            payload.featured = form.featured === "true";
+            payload.androidUrl = form.androidUrl || null;
+            payload.iosUrl = form.iosUrl || null;
+        }
+        if (editingId !== null) payload.id = editingId;
+        try {
+            const response = await fetch(`/api/${active}`, {
+                method: editingId === null ? "POST" : "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to save record");
+            }
+            await loadRecords();
+            resetForm();
+            setMessage(`${currentSection.singular} ${editingId === null ? "created" : "updated"}.`);
+        } catch (saveError) {
+            setError(saveError instanceof Error ? saveError.message : "Unable to save record");
+        } finally{
+            setSaving(false);
+        }
+    }
+    async function deleteRecord(id) {
+        if (!window.confirm(`Delete this ${currentSection.singular.toLowerCase()}?`)) return;
+        setError("");
+        setMessage("");
+        const options = {
+            method: "DELETE"
+        };
+        let url = `/api/${active}`;
+        if (active === "services") {
+            options.headers = {
+                "Content-Type": "application/json"
+            };
+            options.body = JSON.stringify({
+                id
+            });
+        } else {
+            url += `?id=${id}`;
+        }
+        try {
+            const response = await fetch(url, options);
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Unable to delete record");
+            await loadRecords();
+            setMessage(`${currentSection.singular} deleted.`);
+        } catch (deleteError) {
+            setError(deleteError instanceof Error ? deleteError.message : "Unable to delete record");
+        }
+    }
+    const titleField = active === "experiences" ? "role" : active === "testimonials" ? "author" : "title";
+    const subtitleField = active === "testimonials" ? "quote" : active === "experiences" ? "company" : active === "projects" ? "category" : "items";
+    const inputClass = "w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-base outline-none focus:border-zinc-900 sm:text-sm";
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
+        className: "min-h-screen w-full bg-zinc-100 text-zinc-900 md:flex",
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("aside", {
+                className: "sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-zinc-950 p-6 text-white md:flex",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400",
+                        children: "Portfolio CMS"
+                    }, void 0, false, {
+                        fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                        lineNumber: 254,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
+                        className: "mt-3 text-2xl font-bold",
+                        children: "Admin"
+                    }, void 0, false, {
+                        fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                        lineNumber: 257,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("nav", {
+                        className: "mt-12 space-y-2 text-sm",
+                        children: sections.map((section)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                onClick: ()=>chooseSection(section.key),
+                                className: `flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left transition ${active === section.key ? "bg-white/10 text-white" : "text-zinc-400 hover:bg-white/5 hover:text-white"}`,
+                                children: [
+                                    section.label,
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        className: "text-xs text-zinc-500",
+                                        children: records[section.key].length
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                        lineNumber: 266,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, section.key, true, {
+                                fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                lineNumber: 260,
+                                columnNumber: 13
+                            }, this))
+                    }, void 0, false, {
+                        fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                        lineNumber: 258,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                lineNumber: 253,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "sticky top-0 z-10 bg-zinc-950 text-white md:hidden",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex items-baseline gap-3 px-4 pt-4",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
+                                className: "text-lg font-bold",
+                                children: "Admin"
+                            }, void 0, false, {
+                                fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                lineNumber: 277,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                className: "text-[10px] font-semibold uppercase tracking-[0.25em] text-zinc-400",
+                                children: "Portfolio CMS"
+                            }, void 0, false, {
+                                fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                lineNumber: 278,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                        lineNumber: 276,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("nav", {
+                        className: "flex gap-2 overflow-x-auto px-4 py-3",
+                        children: sections.map((section)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                onClick: ()=>chooseSection(section.key),
+                                className: `flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${active === section.key ? "bg-white text-zinc-900" : "bg-white/10 text-zinc-300"}`,
+                                children: [
+                                    section.label,
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        className: `text-xs ${active === section.key ? "text-zinc-500" : "text-zinc-400"}`,
+                                        children: records[section.key].length
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                        lineNumber: 290,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, section.key, true, {
+                                fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                lineNumber: 284,
+                                columnNumber: 13
+                            }, this))
+                    }, void 0, false, {
+                        fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                        lineNumber: 282,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                lineNumber: 275,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
+                className: "min-w-0 flex-1",
+                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("header", {
+                            className: "flex flex-col gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-end sm:justify-between sm:pb-8",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                            className: "hidden text-sm font-medium text-zinc-500 md:block",
+                                            children: "Portfolio CMS"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                            lineNumber: 304,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
+                                            className: "mt-1 text-2xl font-bold tracking-tight sm:text-3xl",
+                                            children: currentSection.label
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                            lineNumber: 307,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                            className: "mt-2 text-sm text-zinc-500",
+                                            children: "Create, update, and remove your portfolio content."
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                            lineNumber: 310,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 303,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    onClick: resetForm,
+                                    className: "w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 sm:w-auto",
+                                    children: [
+                                        "New ",
+                                        currentSection.singular
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 314,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                            lineNumber: 302,
+                            columnNumber: 11
+                        }, this),
+                        error && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                            className: "mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700",
+                            children: error
+                        }, void 0, false, {
+                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                            lineNumber: 323,
+                            columnNumber: 13
+                        }, this),
+                        message && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                            className: "mt-6 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700",
+                            children: message
+                        }, void 0, false, {
+                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                            lineNumber: 328,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
+                            onSubmit: saveRecord,
+                            className: "mt-6 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:mt-8 sm:p-6",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "flex items-start justify-between gap-4",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                                    className: "font-semibold",
+                                                    children: editingId === null ? `Add ${currentSection.singular}` : `Edit ${currentSection.singular}`
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                    lineNumber: 339,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                                    className: "mt-1 text-sm text-zinc-500",
+                                                    children: "Separate list values with commas."
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                    lineNumber: 344,
+                                                    columnNumber: 17
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                            lineNumber: 338,
+                                            columnNumber: 15
+                                        }, this),
+                                        editingId !== null && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                            type: "button",
+                                            onClick: resetForm,
+                                            className: "shrink-0 text-sm text-zinc-500 hover:text-zinc-900",
+                                            children: "Cancel edit"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                            lineNumber: 349,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 337,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "mt-6 grid gap-4 md:grid-cols-2",
+                                    children: Object.keys(form).map((field)=>{
+                                        const isLong = [
+                                            "description",
+                                            "quote",
+                                            "items",
+                                            "points",
+                                            "tech"
+                                        ].includes(field);
+                                        const label = field.replace(/([A-Z])/g, " $1").replace(/^./, (char)=>char.toUpperCase());
+                                        const required = ![
+                                            "androidUrl",
+                                            "iosUrl",
+                                            "avatar"
+                                        ].includes(field);
+                                        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
+                                            className: `block space-y-2 ${isLong ? "md:col-span-2" : ""}`,
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    className: "text-sm font-medium text-zinc-700",
+                                                    children: label
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                    lineNumber: 380,
+                                                    columnNumber: 21
+                                                }, this),
+                                                field === "featured" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
+                                                    value: form[field],
+                                                    onChange: (event)=>setForm({
+                                                            ...form,
+                                                            [field]: event.target.value
+                                                        }),
+                                                    className: inputClass,
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                            value: "true",
+                                                            children: "Featured"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                            lineNumber: 391,
+                                                            columnNumber: 25
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
+                                                            value: "false",
+                                                            children: "Hidden"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                            lineNumber: 392,
+                                                            columnNumber: 25
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                    lineNumber: 384,
+                                                    columnNumber: 23
+                                                }, this) : isLong ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
+                                                    value: form[field],
+                                                    onChange: (event)=>setForm({
+                                                            ...form,
+                                                            [field]: event.target.value
+                                                        }),
+                                                    className: `min-h-24 ${inputClass}`,
+                                                    required: required
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                    lineNumber: 395,
+                                                    columnNumber: 23
+                                                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
+                                                    type: field.toLowerCase().includes("url") ? "url" : "text",
+                                                    value: form[field],
+                                                    onChange: (event)=>setForm({
+                                                            ...form,
+                                                            [field]: event.target.value
+                                                        }),
+                                                    className: inputClass,
+                                                    required: required
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                    lineNumber: 404,
+                                                    columnNumber: 23
+                                                }, this)
+                                            ]
+                                        }, field, true, {
+                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                            lineNumber: 376,
+                                            columnNumber: 19
+                                        }, this);
+                                    })
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 359,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    type: "submit",
+                                    disabled: saving,
+                                    className: "mt-6 w-full rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50 sm:w-auto",
+                                    children: saving ? "Saving..." : editingId === null ? `Create ${currentSection.singular}` : `Update ${currentSection.singular}`
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 421,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                            lineNumber: 333,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
+                            className: "mt-6 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:mt-8 sm:p-6",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                    className: "font-semibold",
+                                    children: [
+                                        "Existing ",
+                                        currentSection.label
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 435,
+                                    columnNumber: 13
+                                }, this),
+                                loading ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "mt-6 text-sm text-zinc-500",
+                                    children: "Loading content..."
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 437,
+                                    columnNumber: 15
+                                }, this) : records[active].length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "mt-6 text-sm text-zinc-500",
+                                    children: "No records yet."
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 439,
+                                    columnNumber: 15
+                                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "mt-5 space-y-3",
+                                    children: records[active].map((item)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("article", {
+                                            className: "flex flex-col gap-3 rounded-xl border border-zinc-100 p-4 sm:flex-row sm:items-center sm:justify-between",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "min-w-0",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
+                                                            className: "font-medium",
+                                                            children: displayValue(item, titleField)
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                            lineNumber: 448,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                                            className: "mt-1 truncate text-sm text-zinc-500",
+                                                            children: displayValue(item, subtitleField)
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                            lineNumber: 451,
+                                                            columnNumber: 23
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                    lineNumber: 447,
+                                                    columnNumber: 21
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "flex shrink-0 gap-2",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                            onClick: ()=>editRecord(item),
+                                                            className: "flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm hover:bg-zinc-50 sm:flex-none",
+                                                            children: "Edit"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                            lineNumber: 456,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                            onClick: ()=>void deleteRecord(item.id),
+                                                            className: "flex-1 rounded-lg border border-red-100 px-3 py-2 text-sm text-red-600 hover:bg-red-50 sm:flex-none",
+                                                            children: "Delete"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                            lineNumber: 462,
+                                                            columnNumber: 23
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                                    lineNumber: 455,
+                                                    columnNumber: 21
+                                                }, this)
+                                            ]
+                                        }, item.id, true, {
+                                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                            lineNumber: 443,
+                                            columnNumber: 19
+                                        }, this))
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                                    lineNumber: 441,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                            lineNumber: 434,
+                            columnNumber: 11
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                    lineNumber: 301,
+                    columnNumber: 9
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+                lineNumber: 300,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/src/app/admin/AdminDashboard.tsx",
+        lineNumber: 251,
+        columnNumber: 5
+    }, this);
+}
+_s(AdminDashboard, "wVPh2tSDkmDzqqQz8RCE00zzFoI=");
+_c = AdminDashboard;
+var _c;
+__turbopack_context__.k.register(_c, "AdminDashboard");
+if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelpers !== null) {
+    __turbopack_context__.k.registerExports(__turbopack_context__.m, globalThis.$RefreshHelpers$);
+}
+})]);
+
+//# sourceMappingURL=src_app_admin_AdminDashboard_tsx_1wqqxhx6f_cjm._.js.map

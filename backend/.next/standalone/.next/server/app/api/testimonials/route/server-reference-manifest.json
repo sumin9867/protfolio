@@ -1,0 +1,45 @@
+{
+  "node": {
+    "80407872078c49513bb06b0338c35739f212c0054b": {
+      "workers": {
+        "app/api/testimonials/route": {
+          "moduleId": 91517,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_1",
+      "filename": "src/lib/data.ts"
+    },
+    "808de9c6722a413cd037524c8952465240823fff49": {
+      "workers": {
+        "app/api/testimonials/route": {
+          "moduleId": 91517,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/lib/data.ts"
+    },
+    "80b2799e4cef5f885db26b11303761f2dfd06cffc0": {
+      "workers": {
+        "app/api/testimonials/route": {
+          "moduleId": 91517,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_2",
+      "filename": "src/lib/data.ts"
+    },
+    "80b45ba7a5ef627676fa3415ec70b3f150d54e2d72": {
+      "workers": {
+        "app/api/testimonials/route": {
+          "moduleId": 91517,
+          "async": true
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_3",
+      "filename": "src/lib/data.ts"
+    }
+  },
+  "edge": {}
+}

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 3, "column": 0}, "map": {"version":3,"sources":["file:///home/flutter-dev/Desktop/protfolio/backend/src/app/admin/dashboard/page.tsx"],"sourcesContent":["import AdminDashboard from \"../AdminDashboard\";\n\nexport default function DashboardPage() {\n  return <AdminDashboard />;\n}\n"],"names":["DashboardPage","AdminDashboard"],"mappings":";;;;;;;;;;;;AAEe,SAASA;IACtB,qBAAO,8OAACC;;;;;AACV"}},
+    {"offset": {"line": 25, "column": 0}, "map": {"version":3,"sources":["file:///home/flutter-dev/Desktop/protfolio/backend/src/app/favicon.ico.mjs%20(structured%20image%20object)"],"sourcesContent":["import src from \"IMAGE\";\nexport default { src, width: 48, height: 48 }\n"],"names":["src","width","height"],"mappings":";;;;AAAA;;uCACe;IAAEA,KAAAA,0IAAG;IAAEC,OAAO;IAAIC,QAAQ;AAAG"}}]
+}
