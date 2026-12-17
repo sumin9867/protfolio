@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 3, "column": 0}, "map": {"version":3,"sources":["file:///home/flutter-dev/Desktop/protfolio/backend/src/app/api/health/route.ts"],"sourcesContent":["// GET /api/health — a tiny endpoint to confirm the backend is running.\n// Every file named route.ts inside src/app/api/ becomes an API endpoint;\n// the folder path is the URL and the exported function name is the HTTP method.\nexport function GET() {\n  return Response.json({ status: 'ok', time: new Date().toISOString() })\n}\n"],"names":["GET","Response","json","status","time","Date","toISOString"],"mappings":"AAAA,uEAAuE;AACvE,yEAAyE;AACzE,gFAAgF;;;;;AACzE,SAASA;IACd,OAAOC,SAASC,IAAI,CAAC;QAAEC,QAAQ;QAAMC,MAAM,IAAIC,OAAOC,WAAW;IAAG;AACtE"}}]
-}

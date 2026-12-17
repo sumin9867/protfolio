@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 3, "column": 0}, "map": {"version":3,"sources":["file:///home/flutter-dev/Desktop/protfolio/backend/src/app/favicon.ico.mjs%20(structured%20image%20object)"],"sourcesContent":["import src from \"IMAGE\";\nexport default { src, width: 48, height: 48 }\n"],"names":["src","width","height"],"mappings":";;;;AAAA;;uCACe;IAAEA,KAAAA,0IAAG;IAAEC,OAAO;IAAIC,QAAQ;AAAG"}},
-    {"offset": {"line": 17, "column": 0}, "map": {"version":3,"sources":["file:///home/flutter-dev/Desktop/protfolio/backend/src/app/page.tsx"],"sourcesContent":["import { redirect } from \"next/navigation\";\n\n// The public portfolio is the Vite site in frontend/. This backend only serves\n// the API and the admin CMS, so its home page just sends you to the login.\nexport default function Home() {\n  redirect(\"/admin\");\n}\n"],"names":["Home"],"mappings":";;;;AAAA;AAAA;;AAIe,SAASA;IACtB,IAAA,iMAAQ,EAAC;AACX"}}]
-}
