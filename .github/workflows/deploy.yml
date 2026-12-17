@@ -38,6 +38,9 @@ jobs:
         env:
           # Set this in repo Settings → Secrets → Actions for the contact form.
           VITE_FORMSPREE_ID: ${{ secrets.VITE_FORMSPREE_ID }}
+          # CMS API address (repo Settings → Secrets and variables → Actions → Variables).
+          # Baked in at build time; if unset, the site shows the static content.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: npm run build
 
       - uses: actions/configure-pages@v5
