@@ -19,6 +19,9 @@ function AppCard({
       <div className="flex items-center gap-4">
         <img
           src={asset(icon)}
+          width={56}
+          height={56}
+          decoding="async"
           alt={`${title} app icon`}
           loading="lazy"
           className="h-14 w-14 shrink-0 rounded-2xl border border-line object-cover"
@@ -80,7 +83,7 @@ export function Work() {
   const projects = useCmsData("projects", fallbackProjects, toProjects);
 
   return (
-    <section id="work" className="py-14 md:py-24 lg:py-28">
+    <section id="work" className="py-14 md:py-20 lg:py-24">
       <div className="container-x">
         <Reveal>
           <header className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-16">
@@ -148,7 +151,7 @@ function ErcCard() {
             className="absolute inset-0 opacity-30"
             style={{
               backgroundImage:
-                "linear-gradient(rgba(17,17,17,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(17,17,17,0.08) 1px,transparent 1px)",
+                "linear-gradient(rgb(var(--c-ink)/0.08) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--c-ink)/0.08) 1px,transparent 1px)",
               backgroundSize: "20px 20px",
             }}
           />

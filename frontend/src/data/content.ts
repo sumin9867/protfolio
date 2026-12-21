@@ -3,13 +3,13 @@
  * Keeping content separate from presentation keeps the section
  * components purely about layout and makes edits trivial.
  *
- * Content: Sumin Maharjan — Flutter Developer portfolio.
+ * Content: Sumin Maharjan — Mobile Application Developer portfolio.
  */
 
 export const site = {
   name: 'Sumin',
   fullName: 'Sumin Maharjan',
-  role: 'Flutter Developer',
+  role: 'Mobile Application Developer',
   email: 'suminmhrzn18@gmail.com',
   phone: '+977 9868711182',
   location: 'Lalitpur-21, Kathmandu, Nepal',
@@ -17,28 +17,21 @@ export const site = {
   since: '/BUILDING SINCE 2024',
 }
 
-export const nav = [
-  { label: 'About', href: '#bio' },
-  { label: 'Expertise', href: '#services' },
-  { label: 'Work', href: '#work' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Contact', href: '#contact' },
-]
-
-export const hero = {
-  title: 'FLUTTER DEVELOPER',
-  cta: { label: 'Get in Touch', href: '#contact' },
-}
-
 export const bio = {
   heading: 'Hey!',
   // Short left-column intro
-  intro:
-    "I'm Sumin, a Flutter Developer based in Kathmandu, building cross-platform mobile apps with Flutter, Firebase, and Bloc/Cubit.",
-  // Right-column paragraphs (from CV professional summary)
+  intro: "I'm Sumin, a Mobile Application Developer in Kathmandu building cross-platform apps with Flutter.",
+  // Quick facts under the intro
+  stats: [
+    { value: '2+', label: 'Years with Flutter' },
+    { value: '7+', label: 'Apps in the stores' },
+    { value: '3', label: 'Product teams' },
+  ],
+  // Right column: a bold one-liner, then two short lines. **text** is shown in bold.
+  headline: 'I turn ideas into apps people actually use.',
   paragraphs: [
-    'Passionate and detail-oriented Flutter Developer with hands-on experience building cross-platform applications. Skilled in developing responsive UI, integrating REST & GraphQL APIs, and optimizing app performance.',
-    'Strong analytical background with prior experience in accounting systems and process automation. Adept at collaborating in agile teams and delivering user-centric digital solutions.',
+    '**7+ apps live** on the Play Store & App Store, including **Connect KMC**, the official app of Kathmandu Metropolitan City.',
+    'Clean code under the hood. **Smooth, fast and delightful** on top.',
   ],
   cta: { label: 'Get in Touch', href: '#contact' },
 }
@@ -272,5 +265,4 @@ export const footer = {
     { label: 'Contact', href: '#contact' },
   ],
   email: 'suminmhrzn18@gmail.com',
-  watermark: 'SUMIN',
 }

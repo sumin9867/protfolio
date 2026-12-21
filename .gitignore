@@ -16,3 +16,5 @@ vite.config.d.ts
 
 .env*
 !.env.example
+# Full-size source artwork: kept locally, never committed or deployed
+frontend/design/

@@ -1,9 +1,8 @@
-import { type ReactNode } from 'react'
-import { motion } from 'framer-motion'
+import { createElement, useEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
- * Scroll-triggered fade + rise. Mirrors the subtle entrance
- * animations Framer applies to most blocks on this site.
+ * Scroll-triggered fade + rise. Plain IntersectionObserver + a CSS transition (see
+ * `.reveal` in index.css), so this common effect needs no animation library at startup.
  */
 export function Reveal({
   children,
@@ -16,16 +15,32 @@ export function Reveal({
   className?: string
   as?: 'div' | 'section' | 'li' | 'article'
 }) {
-  const MotionTag = motion[as]
-  return (
-    <MotionTag
-      className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay }}
-    >
-      {children}
-    </MotionTag>
+  const ref = useRef<HTMLElement>(null)
+  const [shown, setShown] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '0px 0px -80px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return createElement(
+    as,
+    {
+      ref,
+      className: `reveal ${shown ? 'is-in' : ''} ${className}`,
+      style: delay ? { transitionDelay: `${delay}s` } : undefined,
+    },
+    children,
   )
 }

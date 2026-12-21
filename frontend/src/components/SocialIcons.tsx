@@ -16,7 +16,7 @@ const icons: Record<string, JSX.Element> = {
 export function SocialIcons({ className = '', tone = 'light' }: { className?: string; tone?: 'light' | 'dark' }) {
   const styles =
     tone === 'dark'
-      ? 'bg-cream/10 text-cream hover:bg-cream/20'
+      ? 'bg-paper/10 text-paper hover:bg-paper/20'
       : 'bg-ink/5 text-ink hover:bg-ink hover:text-cream'
 
   return (

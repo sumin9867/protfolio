@@ -19,7 +19,7 @@ export function ValueProp() {
   const words = `${valueProp.lead}${valueProp.tail}`.trim().split(/\s+/)
 
   return (
-    <section className="flex items-center py-16 md:min-h-[80vh] md:py-40">
+    <section className="flex items-center py-16 md:min-h-[60vh] md:py-32">
       <div className="container-x">
         <p
           ref={ref}

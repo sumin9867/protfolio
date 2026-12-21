@@ -33,7 +33,7 @@ export function Testimonials() {
   const testimonials = useCmsData<Testimonial[]>('testimonials', fallbackTestimonials)
 
   return (
-    <section id="testimonials" className="py-14 md:py-24 lg:py-28">
+    <section id="testimonials" className="py-14 md:py-20 lg:py-24">
       <div className="container-x">
         <Reveal>
           <h2 className="mb-12 text-[clamp(2.5rem,7vw,5rem)] font-semibold leading-none tracking-tightest">

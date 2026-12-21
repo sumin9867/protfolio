@@ -5,6 +5,26 @@
 @layer base {
   :root {
     color-scheme: light;
+    --c-cream: 250 247 243;
+    --c-ink: 17 17 17;
+    --c-forest: 18 53 16;
+    --c-muted: 153 153 153;
+    --c-accent-dot: 14 51 134;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --c-cream: 14 14 16;
+    --c-ink: 240 237 231;
+    --c-forest: 186 255 27;
+    --c-muted: 140 140 146;
+    --c-accent-dot: 120 160 255;
+  }
+
+  /* Smooth colour change when the theme is switched */
+  html.theme-transition,
+  html.theme-transition * {
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease !important;
   }
 
   * {
@@ -65,4 +85,67 @@
 
 .marquee-paused:hover .animate-marquee {
   animation-play-state: paused;
+}
+
+/* Global type scale for the full portfolio. */
+html {
+  font-size: 110%;
+}
+
+/* Custom story cursor replaces the native one (text fields keep their I-beam). */
+html.has-story-cursor,
+html.has-story-cursor * {
+  cursor: none;
+}
+html.has-story-cursor input,
+html.has-story-cursor textarea {
+  cursor: text;
+}
+
+/* Dot grid behind the whole site: a faint fixed field of dots, plus a brighter
+   blue patch of dots that follows the mouse (--cx/--cy are set by StoryCursor). */
+body::before,
+body::after {
+  background-image: radial-gradient(circle at center, var(--dot-color) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+body::before {
+  --dot-color: rgb(var(--c-ink) / 0.13);
+  -webkit-mask-image: radial-gradient(ellipse 120% 90% at 50% 40%, #000 40%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: radial-gradient(ellipse 120% 90% at 50% 40%, #000 40%, rgba(0, 0, 0, 0.35) 100%);
+}
+body::after {
+  --dot-color: rgb(var(--c-accent-dot) / 0.55);
+  -webkit-mask-image: radial-gradient(220px circle at var(--cx, -999px) var(--cy, -999px), #000, transparent 70%);
+  mask-image: radial-gradient(220px circle at var(--cx, -999px) var(--cy, -999px), #000, transparent 70%);
+}
+
+/* Footer keeps its dark background, with matching light dots */
+footer {
+  border-top: 1px solid rgb(var(--c-ink) / 0.08);
+  background-image: radial-gradient(circle at center, rgba(250, 247, 243, 0.08) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+
+/* <Reveal>: fade + rise when scrolled into view (IntersectionObserver adds .is-in) */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

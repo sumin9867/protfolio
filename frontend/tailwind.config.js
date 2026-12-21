@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     // Framer breakpoints: Desktop >=1280, Tablet 810-1279, Mobile <=809
@@ -10,11 +11,15 @@ export default {
     },
     extend: {
       colors: {
-        cream: '#faf7f3',   // page background
-        ink: '#111111',     // primary text
-        forest: '#123510',   // dark green accent
-        muted: '#999999',   // secondary text
-        line: 'rgba(17,17,17,0.1)',
+        // Theme-aware: values live in CSS variables (index.css) and swap in dark mode.
+        cream: 'rgb(var(--c-cream) / <alpha-value>)',   // page background
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',       // primary text
+        forest: 'rgb(var(--c-forest) / <alpha-value>)', // accent
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',   // secondary text
+        line: 'rgb(var(--c-ink) / 0.1)',
+        // Fixed colours that never flip (the footer stays dark in both themes).
+        night: '#111111',
+        paper: '#faf7f3',
       },
       fontFamily: {
         sans: ['Inter', 'Inter Placeholder', 'sans-serif'],
