@@ -30,7 +30,7 @@ export const bio = {
   // Right column: a bold one-liner, then two short lines. **text** is shown in bold.
   headline: 'I turn ideas into apps people actually use.',
   paragraphs: [
-    '**7+ apps live** on the Play Store & App Store, including **Connect KMC**, the official app of Kathmandu Metropolitan City.',
+    '**7+ apps live** on the Play Store & App Store, including **Kataho**, Nepal\'s own digital addressing system.  ',
     'Clean code under the hood. **Smooth, fast and delightful** on top.',
   ],
   cta: { label: 'Get in Touch', href: '#contact' },
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     ios: 'https://apps.apple.com/in/app/tithi-ghadi/id6768195077',
   },
   {
-    title: 'Connect KMC',
+    title: 'Kataho',
     category: 'Municipality App',
     description: 'Official Kathmandu Metropolitan City app connecting citizens with municipal services.',
     tech: ['Flutter', 'REST API', 'Google Maps'],
@@ -244,9 +244,8 @@ export const contact = {
    * VITE_FORMSPREE_ID in a `.env` file, e.g. VITE_FORMSPREE_ID=abcdwxyz
    * Falls back to the placeholder below until configured.
    */
-  formEndpoint: `https://formspree.io/f/${
-    import.meta.env.VITE_FORMSPREE_ID ?? 'YOUR_FORM_ID'
-  }`,
+  formEndpoint: `https://formspree.io/f/${import.meta.env.VITE_FORMSPREE_ID ?? 'YOUR_FORM_ID'
+    }`,
 }
 
 export const socials = [
